@@ -92,6 +92,19 @@ const guestName = computed(() => linkName.value && guestNameFromLink(linkName.va
 const guestSpouse = ref<Spouse>('')
 const addressedTo = computed(() => guestName.value && withSpouse(guestName.value, guestSpouse.value, loc.value))
 onMounted(() => {
+  // The home page's sample invitations can be tried with the visitor's own names (?p1=…&p2=…); real invitations ignore them
+  if (slug.startsWith('demo-')) {
+    const q = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 40) : '')
+    const [p1, p2] = [q(route.query.p1), q(route.query.p2)]
+    if (p1 || p2) {
+      // A new object, not edits in place: useFetch's data is a shallow ref
+      const wd = data.value!.wedding
+      const name = (l: Locale) => ({ ...wd.names[l], partner1: p1 || wd.names[l].partner1, partner2: p2 || wd.names[l].partner2 })
+      const names = { km: name('km'), en: name('en') }
+      const monogram = `${[...names.en.partner1][0]} & ${[...names.en.partner2][0]}`.toUpperCase()
+      data.value = { ...data.value!, wedding: { ...wd, names, monogram } }
+    }
+  }
   const to = route.query.to
   if (typeof to === 'string') linkName.value = to
   guestSpouse.value = parseSpouse(route.query.with)

@@ -12,6 +12,8 @@ const STYLE_THEMES: Record<WeddingStyle, ThemeConfig> = {
   classic: DEFAULT_THEME,
   floral: { background: '#F7F5F2', accent: '#9F86C9', secondary: '#7D5BAA', tertiary: '#5A4675', text: '#3A3242', headingFont: 'serif', motif: 'none', style: 'floral' },
   ruby: { background: '#8B0F1A', accent: '#C8364A', secondary: '#8B0F1A', tertiary: '#8B0F1A', text: '#2E1A1C', headingFont: 'serif', motif: 'none', style: 'ruby' },
+  emerald: { background: '#F4F0E6', accent: '#C2A14D', secondary: '#0E5A43', tertiary: '#083B2C', text: '#1E2B26', headingFont: 'serif', motif: 'kbach', style: 'emerald' },
+  modern: { background: '#F8F7F4', accent: '#A88B5E', secondary: '#1E1E1E', tertiary: '#111111', text: '#2B2B2B', headingFont: 'sans', motif: 'none', style: 'modern' },
 }
 // Fonts are not part of a style, so they are kept
 const setStyle = (s: WeddingStyle) => (theme.value = { ...STYLE_THEMES[s], fontEn: theme.value?.fontEn, fontKm: theme.value?.fontKm })
@@ -57,7 +59,7 @@ async function save(e?: Event) {
           <p class="hint">{{ t('admin.settings.styleHint') }}</p>
         </header>
         <div class="choices">
-          <label v-for="st in (['classic', 'floral', 'ruby'] as const)" :key="st" class="choice">
+          <label v-for="st in (Object.keys(STYLE_THEMES) as WeddingStyle[])" :key="st" class="choice">
             <input type="radio" name="style" :value="st" :checked="(theme.style ?? 'classic') === st" class="visually-hidden" @change="setStyle(st)">
             <span class="strip" aria-hidden="true">
               <span v-for="key in colorKeys" :key="key" :style="{ background: STYLE_THEMES[st][key] }" />

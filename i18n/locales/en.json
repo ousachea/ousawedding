@@ -333,7 +333,9 @@
       "styles": {
         "classic": "Classic (gold & lotus)",
         "floral": "Floral watercolour (lavender & paper)",
-        "ruby": "Ruby red (embossed red & white paper)"
+        "ruby": "Ruby red (embossed red & white paper)",
+        "emerald": "Emerald (jade, gold & Khmer kbach)",
+        "modern": "Modern (ivory & charcoal, clean lines)"
       },
       "styleHint": "Choosing a style also sets its colours; you can change them below.",
       "dateHint": "The big day. The schedule and RSVP deadline move with it.",
@@ -689,6 +691,14 @@
       "ruby": {
         "title": "Ruby",
         "text": "Embossed red with white paper panels and gold."
+      },
+      "emerald": {
+        "title": "Emerald",
+        "text": "Deep jade and gold with Khmer kbach ornament, framed like a formal card."
+      },
+      "modern": {
+        "title": "Modern",
+        "text": "Ivory and charcoal, clean type and square edges. Simple and calm."
       }
     },
     "howTitle": "How it works",
@@ -709,16 +719,24 @@
     "contactTitle": "Let’s make your invitation",
     "contactLead": "Tell us your wedding date and we’ll get back to you.",
     "previewTitle": "Sample invitation",
+    "tryCouple": "Groom & bride",
+    "tryPartner1": "Groom’s name",
+    "tryPartner2": "Bride’s name",
     "tryName": "Try it with a guest’s name",
     "tryPlaceholder": "e.g. Mr Sok Dara",
     "needTitle": "What we’ll need from you",
     "needLead": "Send what you have; we’ll help with the rest.",
     "linksTitle": "Every guest, greeted by name",
-    "linksLead": "Each guest gets their own link. Start the name with a title and the envelope writes it out properly, in English and Khmer.",
-    "linksLink": "In the link",
-    "linksTry": "Show {name} in the sample invitation",
+    "linksLead": "Each guest gets their own link. Build one below and see how the envelope greets them, in English and Khmer.",
+    "linksEnvelope": "Envelope shows",
+    "linksDemo": "See demo",
     "linksSpouse": "Coming with",
-    "linksSpouses": { "none": "On their own", "wife": "And wife", "husband": "And husband" },
+    "linksSpouses": {
+      "none": "On their own",
+      "wife": "Wife",
+      "husband": "Husband",
+      "name": "Spouse’s name"
+    },
     "need": {
       "1": "Both your names, in Khmer and English",
       "2": "Your parents’ names, as they should appear",
@@ -763,6 +781,7 @@
       "reach": "Phone or Telegram",
       "reachHint": "So we can reply to you",
       "date": "Wedding date (if you know it)",
+      "datePh": "Pick a date",
       "style": "Style you like",
       "anyStyle": "Not sure yet",
       "message": "Anything else?",
@@ -785,7 +804,14 @@
       "changes": "Changes after sending"
     },
     "remove": "Remove {item}",
-    "step": "Step {n}"
+    "step": "Step {n}",
+    "linksStep1": "Choose a title",
+    "linksStep2": "Type their name",
+    "linksNamePh": "e.g. Sok Dara",
+    "linksSpousePh": "e.g. Mrs Chan Sophea",
+    "linksCouple": "This title already names both of them.",
+    "linksNoTitle": "No title",
+    "linksShow": "Show on the sample invitation"
   },
   "location": {
     "title": "Location",
@@ -799,5 +825,20 @@
     "label": "Tilt effect",
     "on": "On",
     "off": "Off"
+  },
+  "datePicker": {
+    "prev": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "clear": "Clear"
+  },
+  "templates": {
+    "nav": "Templates",
+    "seeAll": "See all templates",
+    "title": "All invitation templates",
+    "lead": "Every style is a real invitation. Tap through each one, then pick the one you like.",
+    "choose": "Choose this style",
+    "open": "Open full screen",
+    "newTab": "(opens in a new tab)"
   }
 }

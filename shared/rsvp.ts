@@ -195,7 +195,7 @@ export async function sendContact(body: Record<string, unknown> | null, { now = 
     `👤 <b>${esc(name)}</b>`,
     `📞 ${esc(reach)}`,
     ...(/^\d{4}-\d{2}-\d{2}$/.test(date) ? [`💍 Wedding on ${new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}`] : []),
-    ...(['classic', 'floral', 'ruby'].includes(style) ? [`🎨 Likes the ${style[0]!.toUpperCase()}${style.slice(1)} style`] : []),
+    ...(['classic', 'floral', 'ruby', 'emerald', 'modern'].includes(style) ? [`🎨 Likes the ${style[0]!.toUpperCase()}${style.slice(1)} style`] : []),
     ...(addons.length ? [`➕ Add-ons: ${addons.join(', ')}`] : []),
     ...(message ? ['', `💬 <i>${esc(message)}</i>`] : []),
     '',

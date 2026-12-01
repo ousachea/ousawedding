@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addGuestToTitles, fixPartialRedirect, personalLink, setShareUrl, withGuestName } from '../shared/guest-preview.ts'
-import { inviteLink, parseSpouse, withSpouse } from '../shared/utils/wedding.ts'
+import { guestNameFromLink, inviteLink, linkName, parseSpouse, withSpouse } from '../shared/utils/wedding.ts'
 
 const page = (lang: string) => `<html lang="${lang}"><head><title>Ousa &amp; Kanha</title><meta property="og:title" content="Ousa & Kanha"><meta name="twitter:title" content="Ousa & Kanha"><meta property="og:description" content="x"></head></html>`
 
@@ -67,4 +67,14 @@ test('a short link asked for in part still redirects, so Facebook reaches the pa
   // Real partial content (no redirect) is left alone
   const media = new Response('abc', { status: 206 })
   assert.equal(fixPartialRedirect(media, url), media)
+})
+
+test('a title and name built into a link read back the same', () => {
+  assert.equal(linkName('Mr', ' sok  dara '), 'MrSokDara')
+  assert.equal(guestNameFromLink(linkName('Mr', 'sok dara'), 'en'), 'Mr. Sok Dara')
+  assert.equal(guestNameFromLink(linkName('HE', 'Sok Dara'), 'km'), 'ឯកឧត្តម Sok Dara')
+  assert.equal(guestNameFromLink(linkName('LokChumteav', 'Chan Sophea'), 'en'), 'Lok Chumteav Chan Sophea')
+  assert.equal(guestNameFromLink(linkName('Mr', 'សុខ ដារ៉ា'), 'km'), 'លោក សុខ ដារ៉ា')
+  assert.equal(linkName('', 'Mrs Chan Sophea'), 'MrsChanSophea')
+  assert.equal(withSpouse(guestNameFromLink(linkName('Mr', 'Sok Dara'), 'en'), linkName('', 'Mrs Chan Sophea'), 'en'), 'Mr. Sok Dara & Mrs. Chan Sophea')
 })

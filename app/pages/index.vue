@@ -18,29 +18,47 @@ const features = [
 ] as const
 // Each style has a real sample invitation (/demo-<style>, sample content) shown live in the phone, so
 // visitors can tap through it, switch language and see the envelope addressed to a name they type
-// bar/ink: the phone's status bar takes the colour of the invitation's top bar in that style
-const styles = [
-  { key: 'classic', dot: '#5B2A86', bar: '#F5F0F6', ink: '#2A1F33' },
-  { key: 'floral', dot: '#9F86C9', bar: '#F7F5F2', ink: '#3A3242' },
-  { key: 'ruby', dot: '#8B0F1A', bar: '#8B0F1A', ink: '#FFF3E6' },
-] as const
+const styles = INVITE_STYLES
 const style = ref<typeof styles[number]['key']>('classic')
+// The contact form's style choice: "any", then each style with its swatch
+const styleOptions = computed(() => [{ value: '', label: t('home.form.anyStyle') }, ...styles.map(st => ({ value: st.key as string, label: t(`home.styles.${st.key}.title`) }))])
+const styleSwatch = (key: string) => { const st = styles.find(x => x.key === key)!; return { '--env': st.dot, '--paper': st.bar } }
 const bar = computed(() => styles.find(st => st.key === style.value)!)
 const previewLang = ref<Locale>(loc.value)
 const guest = ref('')
-const spouse = ref<Spouse>('')
-const previewUrl = computed(() => `${previewLang.value === 'km' ? '/km' : ''}/demo-${style.value}/${guest.value.trim() ? `?to=${encodeURIComponent(guest.value.trim())}${spouse.value && !/And|&|\band\b/.test(guest.value) ? `&with=${spouse.value}` : ''}` : ''}`)
-// Personal links: a sample of the titles a link can start with, written out by the same code the invitation uses
-const LINK_NAMES = ['MrSokDara', 'MrsSokDara', 'MrAndMrsSokDara', 'MsSokDara', 'MissSokDara', 'DrSokDara', 'HESokDara', 'HEAndLokChumteavSokDara', 'LokChumteavSokDara', 'OknhaSokDara', 'OknhaAndLokChumteavSokDara', 'SamdechSokDara', 'LokKruSokDara', 'NeakKruSokDara']
-// "And wife" / "and husband" only goes on a single guest: couples' titles already name both
-const SPOUSES = ['', 'wife', 'husband'] as const
-const linkRows = computed(() => LINK_NAMES.map((raw) => {
-  const sp = /And/.test(raw) ? '' : spouse.value
-  return { raw, sp, en: withSpouse(guestNameFromLink(raw, 'en'), sp, 'en'), km: withSpouse(guestNameFromLink(raw, 'km'), sp, 'km') }
-}))
-// A row's name goes into the sample invitation in the phone, which comes into view
-function tryLink(raw: string) {
-  guest.value = raw
+// The with= of the link last built in the popup; typing a name by hand clears it
+const guestWith = ref<Spouse>('')
+// The visitor's own names, shown on the sample invitation in place of the sample couple's
+const p1 = ref('')
+const p2 = ref('')
+const previewUrl = computed(() => {
+  const q = new URLSearchParams()
+  if (p1.value.trim()) q.set('p1', p1.value.trim())
+  if (p2.value.trim()) q.set('p2', p2.value.trim())
+  if (guest.value.trim()) q.set('to', guest.value.trim())
+  if (guest.value.trim() && guestWith.value) q.set('with', guestWith.value)
+  return `${previewLang.value === 'km' ? '/km' : ''}/demo-${style.value}/${q.size ? `?${q}` : ''}`
+})
+// Personal-link builder: a title, the name, then who they come with; written out by the same code the invitation uses
+const TITLE_KEYS = ['Mr', 'Mrs', 'MrAndMrs', 'Ms', 'Miss', 'Dr', 'HE', 'HEAndLokChumteav', 'LokChumteav', 'Oknha', 'OknhaAndLokChumteav', 'Samdech', 'LokKru', 'NeakKru', ''] as const
+const titleLabel = (k: string) => k ? guestNameFromLink(`${k}SokDara`, loc.value).replace(/\s*Sok Dara$/, '') : t('home.linksNoTitle')
+// "name": with= carries the spouse's own name, so the envelope names both
+const SPOUSES = ['', 'wife', 'husband', 'name'] as const
+const linksOpen = ref(false)
+const bTitle = ref<typeof TITLE_KEYS[number]>('Mr')
+const bName = ref('')
+const spouse = ref<typeof SPOUSES[number]>('')
+const bSpouse = ref('')
+// Couples' titles already name both, so there's no one else to add
+const isCouple = computed(() => bTitle.value.includes('And'))
+const bRaw = computed(() => linkName(bTitle.value, bName.value || 'Sok Dara'))
+const bWith = computed<Spouse>(() => isCouple.value ? '' : spouse.value === 'name' ? linkName('', bSpouse.value) : spouse.value)
+const bShown = computed(() => ({ en: withSpouse(guestNameFromLink(bRaw.value, 'en'), bWith.value, 'en'), km: withSpouse(guestNameFromLink(bRaw.value, 'km'), bWith.value, 'km') }))
+// The built link goes into the sample invitation in the phone, which comes into view
+function tryLink() {
+  guest.value = bRaw.value
+  guestWith.value = bWith.value
+  linksOpen.value = false
   document.getElementById('try')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
 }
 // Shimmer only while switching: the first load can finish before the page is ready to hear about it
@@ -49,7 +67,8 @@ watch(previewUrl, () => (loading.value = true))
 
 // The sample opens its envelope and drifts down the invitation by itself, looping, until the visitor
 // touches or scrolls it (then it's theirs to try). The sample is on this site, so its page is reachable.
-const frame = ref<HTMLIFrameElement>()
+const phone = ref<{ frame?: HTMLIFrameElement }>()
+const frame = computed(() => phone.value?.frame)
 let stopTour = () => {}
 function tour() {
   stopTour()
@@ -140,6 +159,13 @@ const total = computed<Money>(() => {
 
 // Contact form: each enquiry goes to the site owner on Telegram
 const form = reactive({ name: '', reach: '', date: '', style: '', message: '', website: '' })
+// Arriving from the templates page's "Choose this style" (/?style=floral#contact): that style is picked
+const route = useRoute()
+const localePath = useLocalePath()
+onMounted(() => {
+  const st = styles.find(x => x.key === route.query.style)
+  if (st) { form.style = st.key; style.value = st.key }
+})
 const sendState = ref<'idle' | 'sending' | 'sent' | 'failed'>('idle')
 async function sendForm() {
   sendState.value = 'sending'
@@ -169,7 +195,10 @@ useHead(() => ({
   <div class="home">
     <header class="top" :class="{ scrolled, hidden: navHidden }" @focusin="navHidden = false">
       <span class="brand">{{ name }}</span>
-      <WeddingLanguageSwitcher />
+      <nav class="top-nav">
+        <NuxtLink :to="localePath('/templates')" class="top-link">{{ t('templates.nav') }}</NuxtLink>
+        <WeddingLanguageSwitcher />
+      </nav>
     </header>
 
     <main>
@@ -184,38 +213,32 @@ useHead(() => ({
           </div>
         </div>
         <div id="try" class="try">
-          <div class="phone">
-            <div class="screen">
-              <!-- Laid out at a real iPhone's size (390 × 844), then scaled to the frame -->
-              <div class="viewport">
-                <div class="status" :style="{ background: bar.bar, color: bar.ink }" aria-hidden="true">
-                  <span class="clock">9:41</span>
-                  <svg class="status-icons" viewBox="0 0 70 13" fill="currentColor">
-                    <rect x="0" y="8" width="3" height="4" rx="1" /><rect x="5" y="6" width="3" height="6" rx="1" /><rect x="10" y="3.5" width="3" height="8.5" rx="1" /><rect x="15" y="1" width="3" height="11" rx="1" />
-                    <path d="M31 3.2a9.5 9.5 0 0 1 12.6 0l-1.3 1.4a7.6 7.6 0 0 0-10 0zM33.4 5.8a6 6 0 0 1 7.8 0l-1.3 1.4a4.1 4.1 0 0 0-5.2 0zM35.8 8.4a2.4 2.4 0 0 1 3 0L37.3 10z" />
-                    <rect x="47.5" y="1" width="20" height="10.5" rx="3" fill="none" stroke="currentColor" opacity="0.45" /><rect x="49.5" y="3" width="14" height="6.5" rx="1.5" /><path d="M68.8 4.5v3.5a1.8 1.8 0 0 0 0-3.5z" opacity="0.45" />
-                  </svg>
-                </div>
-                <span class="island" aria-hidden="true" />
-                <iframe ref="frame" :src="previewUrl" :title="t('home.previewTitle')" @load="onFrameLoad" />
-                <span class="home-bar" aria-hidden="true" />
-                <span v-if="loading" class="loading" aria-hidden="true" />
-              </div>
-            </div>
-          </div>
+          <AppPhone ref="phone" :src="previewUrl" :title="t('home.previewTitle')" :bar="bar.bar" :ink="bar.ink" :loading="loading" @load="onFrameLoad" />
           <div class="controls">
-            <div class="tabs" role="radiogroup" :aria-label="t('home.stylesTitle')">
+            <!-- Each style as a small envelope in its own colours, so the choice shows before the preview loads -->
+            <div class="style-cards" role="radiogroup" :aria-label="t('home.stylesTitle')">
               <button
-                v-for="st in styles" :key="st.key" type="button" role="radio" class="tab"
-                :aria-checked="style === st.key" :style="{ '--dot': st.dot }" @click="style = st.key"
+                v-for="st in styles" :key="st.key" type="button" role="radio" class="style-card"
+                :aria-checked="style === st.key" :style="{ '--env': st.dot, '--paper': st.bar }" @click="style = st.key"
               >
-                <span class="dot" aria-hidden="true" />{{ t(`home.styles.${st.key}.title`) }}
+                <span class="mini" aria-hidden="true"><span class="mini-env"><span class="mini-flap" /><span class="mini-seal" /></span></span>
+                <span class="style-name">{{ t(`home.styles.${st.key}.title`) }}</span>
+                <svg class="style-check" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.5l2.5 2.5L12 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </button>
             </div>
             <p class="style-text">{{ t(`home.styles.${style}.text`) }}</p>
+            <NuxtLink :to="localePath('/templates')" class="all-styles">{{ t('templates.seeAll') }} →</NuxtLink>
+            <fieldset class="field couple">
+              <legend class="label">{{ t('home.tryCouple') }}</legend>
+              <div class="couple-row">
+                <input v-model.lazy="p1" maxlength="40" autocomplete="off" :aria-label="t('home.tryPartner1')" :placeholder="t('home.tryPartner1')" enterkeyhint="next">
+                <span aria-hidden="true">&amp;</span>
+                <input v-model.lazy="p2" maxlength="40" autocomplete="off" :aria-label="t('home.tryPartner2')" :placeholder="t('home.tryPartner2')" enterkeyhint="go">
+              </div>
+            </fieldset>
             <div class="field">
               <label for="try-name">{{ t('home.tryName') }}</label>
-              <input id="try-name" v-model.lazy="guest" maxlength="120" :placeholder="t('home.tryPlaceholder')" enterkeyhint="go">
+              <input id="try-name" v-model.lazy="guest" @change="guestWith = ''" maxlength="120" :placeholder="t('home.tryPlaceholder')" enterkeyhint="go">
             </div>
             <div class="row">
               <div class="seg" role="radiogroup" :aria-label="t('common.language')">
@@ -238,41 +261,6 @@ useHead(() => ({
         </ul>
       </section>
 
-      <section id="links" class="block" aria-labelledby="links-title">
-        <h2 id="links-title" v-reveal>{{ t('home.linksTitle') }}</h2>
-        <p v-reveal="80" class="block-lead">{{ t('home.linksLead') }}</p>
-        <div v-reveal="100" class="links-bar">
-          <span id="links-spouse" class="links-bar-label">{{ t('home.linksSpouse') }}</span>
-          <div class="seg" role="radiogroup" aria-labelledby="links-spouse">
-            <button v-for="sp in SPOUSES" :key="sp" type="button" role="radio" :aria-checked="spouse === sp" @click="spouse = sp">
-              {{ t(`home.linksSpouses.${sp || 'none'}`) }}
-            </button>
-          </div>
-        </div>
-        <div v-reveal="120" class="links-card">
-          <table class="links">
-            <thead>
-              <tr>
-                <th scope="col">{{ t('home.linksLink') }}</th>
-                <th scope="col">{{ t('common.english') }}</th>
-                <th scope="col" lang="km">{{ t('common.khmer') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="r in linkRows" :key="r.raw">
-                <th scope="row">
-                  <button type="button" class="link-try" :aria-label="t('home.linksTry', { name: previewLang === 'km' ? r.km : r.en })" @click="tryLink(r.raw)">
-                    <code><span class="q">?to=</span>{{ r.raw }}<span v-if="r.sp" class="q">&amp;with=</span><b v-if="r.sp">{{ r.sp }}</b></code>
-                    <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
-                  </button>
-                </th>
-                <td :data-label="t('common.english')">{{ r.en }}</td>
-                <td lang="km" :data-label="t('common.khmer')">{{ r.km }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
 
       <section v-if="showPrices" id="prices" class="block" aria-labelledby="prices-title">
         <h2 id="prices-title" v-reveal>{{ t('home.pricesTitle') }}</h2>
@@ -289,7 +277,10 @@ useHead(() => ({
                 <td class="included"><WeddingIcon name="check" /> {{ t('home.included') }}</td>
               </tr>
               <tr v-for="f in includedFeatures" :key="f.key">
-                <th scope="row"><WeddingIcon :name="f.icon" />{{ t(`home.features.${f.key}.title`) }}</th>
+                <th scope="row">
+                  <WeddingIcon :name="f.icon" />{{ t(`home.features.${f.key}.title`) }}
+                  <button v-if="f.key === 'envelope'" type="button" class="demo-btn" @click="linksOpen = true">{{ t('home.linksDemo') }}</button>
+                </th>
                 <td class="included"><WeddingIcon name="check" /> {{ t('home.included') }}</td>
               </tr>
               <tr v-if="addonFeatures.length" class="group">
@@ -303,6 +294,8 @@ useHead(() => ({
                     <span class="box" aria-hidden="true" />
                     <WeddingIcon :name="f.icon" />{{ t(`home.features.${f.key}.title`) }}
                   </label>
+                  <!-- Above the row-wide tick target, so it opens the demo instead of ticking the add-on -->
+                  <button v-if="f.key === 'envelope'" type="button" class="demo-btn" @click="linksOpen = true">{{ t('home.linksDemo') }}</button>
                 </th>
                 <td class="tabular">+ {{ money(pricing!.addons[f.key]) }}</td>
               </tr>
@@ -325,6 +318,51 @@ useHead(() => ({
           </p>
           <a href="#contact" class="btn btn-primary ask">{{ t('home.askPrice') }}</a>
         </div>
+        <AdminModal :open="linksOpen" wide :title="t('home.linksTitle')" @close="linksOpen = false">
+          <p class="links-lead">{{ t('home.linksLead') }}</p>
+          <ol class="build">
+            <li>
+              <p id="b-title" class="step-h">{{ t('home.linksStep1') }}</p>
+              <div class="chips" role="radiogroup" aria-labelledby="b-title">
+                <button v-for="k in TITLE_KEYS" :key="k" type="button" role="radio" class="chip" :aria-checked="bTitle === k" @click="bTitle = k">{{ titleLabel(k) }}</button>
+              </div>
+            </li>
+            <li>
+              <div class="field">
+                <label for="b-name" class="step-h">{{ t('home.linksStep2') }}</label>
+                <input id="b-name" v-model="bName" maxlength="60" autocomplete="off" :placeholder="t('home.linksNamePh')">
+              </div>
+            </li>
+            <li>
+              <p id="b-with" class="step-h">{{ t('home.linksSpouse') }}</p>
+              <p v-if="isCouple" class="step-note">{{ t('home.linksCouple') }}</p>
+              <template v-else>
+                <div class="seg" role="radiogroup" aria-labelledby="b-with">
+                  <button v-for="sp in SPOUSES" :key="sp" type="button" role="radio" :aria-checked="spouse === sp" @click="spouse = sp">
+                    {{ t(`home.linksSpouses.${sp || 'none'}`) }}
+                  </button>
+                </div>
+                <div v-if="spouse === 'name'" class="field spouse-field">
+                  <label for="b-spouse" class="visually-hidden">{{ t('home.linksSpouses.name') }}</label>
+                  <input id="b-spouse" v-model="bSpouse" maxlength="60" autocomplete="off" :placeholder="t('home.linksSpousePh')">
+                </div>
+              </template>
+            </li>
+          </ol>
+          <!-- The result, live: what goes in the link, and what the envelope then says -->
+          <div class="links-example" aria-live="polite">
+            <code class="links-url"><span class="q">…/your-names/?to=</span><b>{{ bRaw }}</b><template v-if="bWith"><span class="q">&amp;with=</span><b>{{ bWith }}</b></template></code>
+            <svg class="links-example-arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            <span class="links-envelope">
+              <small>{{ t('home.linksEnvelope') }}</small>
+              <span>{{ bShown.en }}</span>
+              <span lang="km">{{ bShown.km }}</span>
+            </span>
+          </div>
+          <template #footer>
+            <button type="button" class="btn btn-primary" @click="tryLink">{{ t('home.linksShow') }}</button>
+          </template>
+        </AdminModal>
       </section>
 
       <section class="block" aria-labelledby="how-title">
@@ -384,14 +422,16 @@ useHead(() => ({
           </div>
           <div class="field">
             <label for="c-date">{{ t('home.form.date') }}</label>
-            <input id="c-date" v-model="form.date" type="date">
+            <AppDatePicker id="c-date" v-model="form.date" :placeholder="t('home.form.datePh')" />
           </div>
           <div class="field">
             <label for="c-style">{{ t('home.form.style') }}</label>
-            <select id="c-style" v-model="form.style">
-              <option value="">{{ t('home.form.anyStyle') }}</option>
-              <option v-for="st in styles" :key="st.key" :value="st.key">{{ t(`home.styles.${st.key}.title`) }}</option>
-            </select>
+            <AppSelect id="c-style" v-model="form.style" :options="styleOptions">
+              <template #option="o">
+                <span v-if="o.value" class="mini mini-sm" :style="styleSwatch(o.value)" aria-hidden="true"><span class="mini-env"><span class="mini-flap" /><span class="mini-seal" /></span></span>
+                <span>{{ o.label }}</span>
+              </template>
+            </AppSelect>
           </div>
           <div class="field wide">
             <label for="c-message">{{ t('home.form.message') }}</label>
@@ -450,47 +490,34 @@ useHead(() => ({
 .ctas { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
 .ctas .btn { min-height: 48px; padding-inline: 1.4rem; }
 
-/* An iPhone: titanium frame with side buttons, black border, Dynamic Island, status bar and home bar.
-   The screen holds the real sample invitation laid out at 390 × 844 and scaled down to fit. */
 .try { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); }
-.phone {
-  --w: 18rem; --rim: 0.45rem; position: relative; width: var(--w); padding: var(--rim); border-radius: 3.1rem;
-  background: linear-gradient(140deg var(--oklch), #6f6a76 0%, #2a2630 18%, #17141b 50%, #2a2630 82%, #77727e 100%);
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.18),
-    0 40px 70px -30px rgb(45 22 64 / 0.6), 0 18px 30px -18px rgb(0 0 0 / 0.35);
-}
-/* Side buttons: power on the right; action and volume on the left */
-.phone::before, .phone::after { content: ''; position: absolute; width: 3px; border-radius: 2px; background: linear-gradient(90deg var(--oklch), #2a2630, #77727e); }
-.phone::before { right: -3px; top: 27%; height: 12%; }
-.phone::after { left: -3px; top: 17%; height: 4%; box-shadow: 0 3.4rem 0 #4a4550, 0 6.6rem 0 #4a4550; height: 2.6rem; }
-.screen {
-  position: relative; width: 100%; aspect-ratio: 390 / 844; overflow: hidden; background: #000;
-  border-radius: calc(3.1rem - var(--rim)); box-shadow: 0 0 0 0.3rem #050407;
-}
-/* A faint glass reflection across the screen */
-.screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgb(255 255 255 / 0.1) 0%, transparent 32%); }
-.viewport { position: absolute; top: 0; left: 0; width: 390px; height: 844px; transform-origin: 0 0; scale: calc((var(--w) - 2 * var(--rim)) / 390px); }
-.status { position: absolute; inset: 0 0 auto; height: 50px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 44px; font: 600 16px/1 system-ui, -apple-system, sans-serif; }
-.status-icons { width: 70px; height: 13px; }
-.island { position: absolute; top: 11px; left: 50%; translate: -50% 0; width: 122px; height: 35px; border-radius: 20px; background: #000; }
-.viewport iframe { position: absolute; top: 50px; left: 0; width: 390px; height: 794px; border: 0; background: #fff; }
-.home-bar { position: absolute; bottom: 8px; left: 50%; translate: -50% 0; width: 134px; height: 5px; border-radius: 3px; background: rgb(0 0 0 / 0.55); pointer-events: none; }
-.loading { position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.7) 50%, transparent 70%) 0 0 / 200% 100%, var(--c-bg); }
-@media (prefers-reduced-motion: no-preference) { .loading { animation: shimmer 1.2s linear infinite; } }
-@keyframes shimmer { to { background-position: -200% 0, 0 0; } }
 
 .controls { width: min(100%, 22rem); display: flex; flex-direction: column; gap: var(--space-4); }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); padding: 4px; border-radius: 999px; background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset; }
-.tab {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2); min-height: 44px;
-  border: 0; border-radius: 999px; background: none; color: var(--c-text); font: inherit; font-weight: 500; cursor: pointer;
-  transition: background-color 0.2s, color 0.2s, scale 0.15s;
+.style-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+.style-card {
+  position: relative; display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-3);
+  border: 0; border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset;
+  color: var(--c-text); font: inherit; cursor: pointer; transition: box-shadow 0.2s, scale 0.15s, translate 0.2s var(--ease-out);
 }
-.tab:active, .seg button:active { scale: 0.97; }
-.tab[aria-checked='true'] { background: var(--c-secondary); color: var(--c-on-secondary); }
-.tab:focus-visible, .seg button:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
-.dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 2px rgb(255 255 255 / 0.8); }
+.style-card[aria-checked='true'] { box-shadow: 0 0 0 2px var(--c-secondary) inset, var(--shadow); }
+.style-card:active, .seg button:active { scale: 0.97; }
+.style-card:focus-visible, .seg button:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
+@media (hover: hover) { .style-card[aria-checked='false']:hover { translate: 0 -2px; box-shadow: 0 0 0 1px var(--c-line) inset, var(--shadow); } }
+/* A tiny envelope: the style's paper behind, its envelope colour, a lighter flap and a gold seal */
+.mini { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: calc(var(--radius-lg) - 4px); background: var(--paper); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06) inset; }
+.mini-env { position: relative; width: 66%; aspect-ratio: 7 / 5; border-radius: 3px; background: var(--env); box-shadow: 0 4px 10px -4px rgb(0 0 0 / 0.4); transition: scale 0.25s var(--ease-out); }
+.mini-flap { position: absolute; inset: 0 0 40%; background: color-mix(in oklab, var(--env) 82%, #fff); clip-path: polygon(0 0, 100% 0, 50% 100%); border-radius: 3px 3px 0 0; }
+.mini-seal { position: absolute; left: 50%; top: 60%; width: 22%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #f3dfa2, var(--c-gold) 55%, color-mix(in oklab, var(--c-gold) 70%, #000)); }
+.style-card[aria-checked='true'] .mini-env { scale: 1.08; }
+.mini-sm { width: 40px; flex: none; aspect-ratio: 4 / 3; border-radius: 5px; }
+.style-name { font-weight: 500; font-size: 0.9rem; text-align: center; }
+.style-check { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; padding: 2px; border-radius: 50%; color: var(--c-on-secondary); background: var(--c-secondary); opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.2s var(--ease-out); }
+.style-card[aria-checked='true'] .style-check { opacity: 1; scale: 1; }
+.top-nav { display: flex; align-items: center; gap: var(--space-3); }
+.top-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); color: var(--c-text); font-weight: 500; text-decoration: none; }
+@media (hover: hover) { .top-link:hover { color: var(--c-secondary); } }
+.all-styles { align-self: center; margin-top: calc(var(--space-2) * -1); color: var(--c-secondary); font-size: 0.95rem; font-weight: 600; text-decoration: none; }
+@media (hover: hover) { .all-styles:hover { text-decoration: underline; } }
 .style-text { text-align: center; color: var(--c-muted); font-size: 0.95rem; min-height: 3em; text-wrap: pretty; }
 .controls .field label { font-weight: 500; }
 .row { display: flex; justify-content: center; }
@@ -567,46 +594,44 @@ useHead(() => ({
 @media (prefers-reduced-motion: no-preference) { .faq details[open] p { animation: answer 0.4s var(--ease-out); } }
 @keyframes answer { from { opacity: 0; translate: 0 -6px; } }
 
+.couple { margin: 0; padding: 0; border: 0; min-width: 0; }
+.couple-row { display: flex; align-items: center; gap: var(--space-2); }
+.couple-row input { flex: 1; min-width: 0; }
+.couple-row span { font-family: var(--font-serif); color: var(--c-muted); }
+
 /* Personal links: what's typed in the link, then how the envelope writes it in each language */
-.links-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-3); margin: var(--space-5) auto 0; }
-.links-bar-label { font-size: 0.9rem; color: var(--c-muted); }
-.links-bar .seg button { padding: 0 var(--space-3); }
-.links-card { margin: var(--space-4) auto 0; max-width: 48rem; border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset, var(--shadow); overflow: hidden; }
-.links { width: 100%; border-collapse: collapse; }
-.links th, .links td { padding: var(--space-3) var(--space-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--c-line-soft); }
-.links tbody tr:last-child > * { border-bottom: 0; }
-.links thead th { padding-block: var(--space-3); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-accent-ink); background: color-mix(in oklab, var(--c-secondary) 6%, transparent); border-bottom-color: var(--c-line); }
-.links thead th:lang(km) { letter-spacing: 0; text-transform: none; }
-.links tbody th { font-weight: 400; width: 1%; white-space: nowrap; }
-.links td { text-wrap: balance; }
-.links td:lang(km) { line-height: 1.7; }
-.link-try { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); margin-inline: calc(var(--space-3) * -1); border: 0; border-radius: 999px; background: none; font: inherit; color: var(--c-secondary); cursor: pointer; text-align: left; transition: background-color 0.2s, scale 0.15s; }
-.link-try code { font-size: 0.85em; font-variant-numeric: tabular-nums; }
-.link-try .q { opacity: 0.55; }
-.link-try b { font-weight: 700; }
-.link-try .arrow { width: 14px; height: 14px; flex: none; opacity: 0; translate: -4px 0; transition: opacity 0.2s, translate 0.2s var(--ease-out); }
-.link-try:active { scale: 0.97; }
-.link-try:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
-.link-try:focus-visible .arrow { opacity: 1; translate: 0 0; }
-@media (hover: hover) {
-  .links tbody tr { transition: background-color 0.2s; }
-  .links tbody tr:hover { background: color-mix(in oklab, var(--c-secondary) 5%, transparent); }
-  .links tbody tr:hover .link-try { background: color-mix(in oklab, var(--c-secondary) 10%, transparent); }
-  .links tbody tr:hover .arrow { opacity: 1; translate: 0 0; }
-}
-/* Phones: each guest becomes a small card — the link on top, then both languages labelled */
-@media (max-width: 640px) {
-  .links-card { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
-  .links thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .links, .links tbody { display: grid; gap: var(--space-3); }
-  .links tr { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-4); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset; }
-  .links th, .links td { display: block; padding: 0; border: 0; }
-  .links tbody th { width: auto; white-space: normal; }
-  .link-try { width: calc(100% + var(--space-3) * 2); justify-content: space-between; overflow-wrap: anywhere; }
-  .link-try .arrow { opacity: 1; translate: 0 0; }
-  .links td { display: grid; grid-template-columns: 4.5rem 1fr; align-items: baseline; gap: var(--space-2); }
-  .links td::before { content: attr(data-label); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-muted); }
-}
+.links-lead { margin: 0; color: var(--c-muted); text-wrap: pretty; }
+.demo-btn { margin-inline-start: auto; flex: none; min-height: 32px; padding: 0 var(--space-3); border: 0; border-radius: 999px; background: color-mix(in oklab, var(--c-secondary) 10%, transparent); color: var(--c-secondary); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background-color 0.2s, scale 0.15s; }
+.demo-btn::before { content: ''; position: absolute; inset: -6px 0; }
+.demo-btn { position: relative; z-index: 1; }
+.demo-btn:active { scale: 0.97; }
+.demo-btn:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
+@media (hover: hover) { .demo-btn:hover { background: color-mix(in oklab, var(--c-secondary) 18%, transparent); } }
+.links-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-3) var(--space-4); max-width: 48rem; margin: var(--space-5) auto 0; padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: color-mix(in oklab, var(--c-secondary) 6%, var(--c-surface)); box-shadow: 0 0 0 1px var(--c-line-soft) inset; }
+.links-url { font-size: 0.95rem; color: var(--c-secondary); overflow-wrap: anywhere; }
+.links-url .q { opacity: 0.55; }
+.links-example-arrow { width: 20px; height: 20px; flex: none; color: var(--c-muted); }
+.links-envelope { display: grid; gap: 2px; padding: var(--space-2) var(--space-4); border-radius: var(--radius); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset, var(--shadow); text-align: center; }
+.links-envelope small { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-muted); }
+.links-envelope small:lang(km) { letter-spacing: 0; text-transform: none; }
+.links-envelope span { font-weight: 600; }
+.links-envelope span:lang(km) { font-weight: 400; line-height: 1.7; }
+.build { display: grid; gap: var(--space-5); margin: var(--space-5) 0 0; padding: 0; list-style: none; counter-reset: step; }
+.build > li { display: grid; grid-template-columns: 1.6rem 1fr; gap: var(--space-2) var(--space-3); counter-increment: step; }
+.build > li::before { content: counter(step); grid-row: span 3; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; font-size: 0.8rem; font-weight: 600; color: var(--c-on-secondary); background: var(--c-secondary); }
+.build > li > * { grid-column: 2; }
+.step-h { margin: 0; font-weight: 600; line-height: 1.6rem; }
+.step-note { margin: 0; font-size: 0.9rem; color: var(--c-muted); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.chip { min-height: 40px; padding: 0 var(--space-3); border: 0; border-radius: 999px; background: none; box-shadow: 0 0 0 1px var(--c-line) inset; color: var(--c-text); font: inherit; font-size: 0.9rem; cursor: pointer; transition: background-color 0.2s, color 0.2s, scale 0.15s; }
+.chip[aria-checked='true'] { background: var(--c-secondary); color: var(--c-on-secondary); box-shadow: none; }
+.chip:active { scale: 0.97; }
+.chip:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
+@media (hover: hover) { .chip[aria-checked='false']:hover { background: color-mix(in oklab, var(--c-secondary) 8%, transparent); } }
+.build .seg { flex-wrap: wrap; justify-self: start; border-radius: var(--radius-lg); }
+.build .seg button { padding: 0 var(--space-3); }
+.spouse-field { margin-top: var(--space-1); }
+@media (max-width: 640px) { .links-example-arrow { rotate: 90deg; } .links-example { flex-direction: column; } }
 
 /* Price table: base price on top, then each feature as included or + its price */
 .price-card { max-width: 34rem; margin: var(--space-6) auto 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset, var(--shadow); }
@@ -692,8 +717,6 @@ useHead(() => ({
 .enquiry { max-width: 40rem; margin: var(--space-6) auto 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); text-align: left; }
 .enquiry .wide { grid-column: 1 / -1; }
 .home .field input, .home .field select, .home .field textarea { display: block; width: 100%; min-width: 0; box-sizing: border-box; }
-.home .field input[type='date'] { -webkit-appearance: none; appearance: none; text-align: left; }
-.home .field input[type='date']::-webkit-date-and-time-value { text-align: left; }
 .enquiry .btn { min-height: 48px; min-width: 12rem; }
 .failed { color: var(--c-danger); }
 .chosen { padding: var(--space-4) var(--space-5); border-radius: var(--radius-lg); background: color-mix(in oklab, var(--c-secondary) 6%, var(--c-surface)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-secondary) 25%, transparent) inset; }

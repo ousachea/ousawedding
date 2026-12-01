@@ -38,9 +38,10 @@ function open() {
   if (state.value !== 'closed') return
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish()
   state.value = 'opening'
-  // The letter rises by 1.15s and stays up long enough to read its line, then the envelope fades
-  emit('revealing', 2450)
-  setTimeout(finish, 3000)
+  // The letter is out and in front by 2.05s and stays long enough to read its line, then the envelope fades
+  // At 4.4s the letter and envelope leave and the backdrop dissolves into the page, whose intro starts beneath it
+  emit('revealing', 4400)
+  setTimeout(finish, 5300)
 }
 
 function skip() {
@@ -114,7 +115,7 @@ onBeforeUnmount(() => { if (state.value !== 'gone') unlockScroll() })
     radial-gradient(circle at 50% 40%, color-mix(in oklab, var(--c-accent) 10%, transparent), transparent 60%),
     var(--paper),
     var(--c-bg);
-  transition: opacity 0.5s var(--ease-out) 2.45s;
+  transition: opacity 0.8s ease-in-out 4.5s;
 }
 .envelope-overlay.opening { opacity: 0; pointer-events: none; }
 
@@ -153,9 +154,9 @@ onBeforeUnmount(() => { if (state.value !== 'gone') unlockScroll() })
   display: flex;
   flex-direction: column;
   align-items: center;
-  /* Content sits in the top half: that is the part that rises out of the envelope */
-  justify-content: flex-start;
-  padding: 9% 10% 0;
+  /* The whole letter comes out now, so its content sits in the middle */
+  justify-content: center;
+  padding: 6% 10%;
   gap: var(--space-1);
   text-align: center;
   background: var(--c-surface);
@@ -163,13 +164,80 @@ onBeforeUnmount(() => { if (state.value !== 'gone') unlockScroll() })
   outline: 1px solid color-mix(in oklab, var(--c-gold) 45%, transparent);
   outline-offset: -5px;
   border-radius: 4px;
-  /* Dips a little before it rises */
-  transition: transform 0.7s cubic-bezier(0.4, -0.3, 0.2, 1) 0.45s;
 }
 .letter-mono { font-family: var(--font-serif); font-size: 1.6rem; color: var(--c-gold-deep); letter-spacing: 0.08em; }
 .letter-guest { font-family: var(--font-serif); font-size: clamp(1.4rem, 6vw, 1.7rem); font-weight: 600; line-height: 1.3; color: var(--c-gold-deep); text-wrap: balance; }
-.opening .letter { transform: translateY(-50%); }
-.opening .envelope { animation: none; }
+.opening .letter { animation: letter-out 1.6s var(--ease-out) 0.45s both, letter-away 0.8s cubic-bezier(0.5, 0, 0.75, 0) 4.4s forwards; }
+.opening .envelope { animation: envelope-away 0.7s cubic-bezier(0.5, 0, 0.75, 0) 4.4s forwards; }
+/* Once read, the letter drifts toward the guest and fades while the envelope sinks away beneath it */
+@keyframes letter-away {
+  from { transform: translateY(1.2%) scale(1.08); z-index: 6; box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35); }
+  to { transform: translateY(-4%) scale(1.22); z-index: 6; opacity: 0; filter: blur(4px); box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0); }
+}
+@keyframes envelope-away { to { transform: translateY(14%) scale(0.92); opacity: 0; } }
+/* Dips, slides all the way out of the pocket (its bottom sits at 90% of the envelope, ~110% of its own
+   height), then comes round in front and settles centred on the envelope, a little larger
+   (it spans 8%–90% of the envelope, so 1.2% down puts its middle on the envelope's) */
+@keyframes letter-out {
+  0% { transform: translateY(0); }
+  8% { transform: translateY(3%); animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1); }
+  45% { transform: translateY(-112%); z-index: 2; box-shadow: none; }
+  46% { z-index: 6; }
+  100% { transform: translateY(1.2%) scale(1.08); z-index: 6; box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35); }
+}
+/* Each style opens its own way (the page's style-* class is around the envelope). All end in the same
+   pose as letter-out, centred and in front, so the reading pause and letter-away are shared. */
+.style-floral .opening .letter { animation: letter-drift 1.8s var(--ease-out) 0.45s both, letter-away 0.8s cubic-bezier(0.5, 0, 0.75, 0) 4.4s forwards; }
+/* Floats out swaying like a petal */
+@keyframes letter-drift {
+  0% { transform: translateY(0) rotate(0); }
+  40% { transform: translateY(-112%) rotate(-4deg); z-index: 2; box-shadow: none; }
+  41% { z-index: 6; }
+  65% { transform: translateY(-40%) rotate(3deg) scale(1.04); z-index: 6; }
+  82% { transform: translateY(-6%) rotate(-1.5deg) scale(1.07); z-index: 6; }
+  100% { transform: translateY(1.2%) rotate(0) scale(1.08); z-index: 6; box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35); }
+}
+
+/* Ruby: a plain white letter, as on the invitation's white paper */
+.style-ruby .letter { background: #fff; }
+
+/* The seal bursts, the letter shoots up and drops in front with a small bounce */
+.style-ruby .opening .seal { animation: seal-burst 0.45s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+@keyframes seal-burst {
+  40% { transform: scale(1.3) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1.8) rotate(25deg); opacity: 0; filter: blur(3px); }
+}
+.style-ruby .opening .letter { animation: letter-bounce 1.5s linear 0.4s both, letter-away 0.8s cubic-bezier(0.5, 0, 0.75, 0) 4.4s forwards; }
+@keyframes letter-bounce {
+  0% { transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  38% { transform: translateY(-118%); z-index: 2; box-shadow: none; animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4); }
+  39% { z-index: 6; }
+  72% { transform: translateY(5%) scale(1.08); z-index: 6; animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); }
+  86% { transform: translateY(-1.5%) scale(1.08); z-index: 6; animation-timing-function: ease-in-out; }
+  100% { transform: translateY(1.2%) scale(1.08); z-index: 6; box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35); }
+}
+
+/* Rises, then turns a full circle toward the guest as it comes forward, like a card being handed over */
+.style-emerald .opening .letter { animation: letter-turn 1.9s var(--ease-out) 0.45s both, letter-away 0.8s cubic-bezier(0.5, 0, 0.75, 0) 4.4s forwards; }
+@keyframes letter-turn {
+  0% { transform: translateY(0) rotateY(0); }
+  38% { transform: translateY(-112%) rotateY(0); z-index: 2; box-shadow: none; animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1); }
+  39% { z-index: 6; }
+  100% { transform: translateY(1.2%) rotateY(360deg) scale(1.08); z-index: 6; box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35); }
+}
+
+/* No flap: the envelope drops away from under the letter, which stays and grows into place */
+.style-modern .opening .flap { transform: none; }
+.style-modern .opening :is(.back, .pocket, .flap) { animation: env-drop 0.7s cubic-bezier(0.5, 0, 0.75, 0) 0.35s forwards; }
+@keyframes env-drop { to { transform: translateY(70%); opacity: 0; } }
+.style-modern .opening .letter { animation: letter-lift 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.9s both, letter-away 0.8s cubic-bezier(0.5, 0, 0.75, 0) 4.4s forwards; }
+@keyframes letter-lift {
+  from { transform: translateY(0); z-index: 6; }
+  to { transform: translateY(1.2%) scale(1.08); z-index: 6; box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.35); }
+}
+
+/* The line under the envelope makes way for the letter coming forward */
+.opening .for-guest, .opening .actions { opacity: 0; transition: opacity 0.3s; }
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-6px); }

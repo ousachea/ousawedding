@@ -35,6 +35,17 @@ export function withSpouse(name: string, spouse: Spouse | undefined, locale: 'km
   const other = guestNameFromLink(spouse, locale)
   return locale === 'km' ? `${name} និង${other}` : `${name} & ${other}`
 }
+/**
+ * The invitation styles, each with a live sample at /demo-<key>. dot: the style's main colour;
+ * bar/ink: the colour of the invitation's top bar and its text, so a phone's status bar can match.
+ */
+export const INVITE_STYLES = [
+  { key: 'classic', dot: '#5B2A86', bar: '#F5F0F6', ink: '#2A1F33' },
+  { key: 'floral', dot: '#9F86C9', bar: '#F7F5F2', ink: '#3A3242' },
+  { key: 'ruby', dot: '#8B0F1A', bar: '#8B0F1A', ink: '#FFF3E6' },
+  { key: 'emerald', dot: '#0E5A43', bar: '#F4F0E6', ink: '#1E2B26' },
+  { key: 'modern', dot: '#1E1E1E', bar: '#F8F7F4', ink: '#2B2B2B' },
+] as const
 /** The features on the home page, in order; each is in the base price or a priced add-on */
 export const HOME_FEATURES = ['envelope', 'languages', 'schedule', 'gallery', 'music', 'replies', 'gift'] as const
 export type HomeFeature = typeof HOME_FEATURES[number]
@@ -57,6 +68,16 @@ const TITLES = [
   [/^miss /i, { en: 'Miss', km: 'កញ្ញា' }],
   [/^dr /i, { en: 'Dr.', km: 'បណ្ឌិត' }],
 ] as const
+
+/**
+ * A title and name as a link writes them, for guestNameFromLink to read back: "Mr" + "sok dara" is "MrSokDara".
+ * Words that don't start with a Latin letter (Khmer) have no capitals to split on, so they keep a dash.
+ */
+export function linkName(title: string, name: string) {
+  const words = name.trim().split(/\s+/).filter(Boolean)
+  if (words.every(w => /^[a-z]/i.test(w))) return title + words.map(w => w[0]!.toUpperCase() + w.slice(1)).join('')
+  return [title, ...words].filter(Boolean).join('-')
+}
 
 /**
  * The guest's name as typed into a link, made readable: links are often typed without spaces, so

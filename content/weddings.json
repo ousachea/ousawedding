@@ -475,5 +475,179 @@
     "createdAt": "2026-11-20T12:06:36.281Z",
     "updatedAt": "2026-11-20T12:07:06.964Z",
     "telegramChatId": ""
+  },
+  "VzY42yWlFqsPq0Gq": {
+    "id": "VzY42yWlFqsPq0Gq",
+    "slug": "demo-emerald",
+    "isSample": true,
+    "names": {
+      "km": {
+        "partner1": "ដារ៉ា",
+        "partner2": "សុភា",
+        "parents1": "",
+        "parents2": ""
+      },
+      "en": {
+        "partner1": "Dara",
+        "partner2": "Sophea",
+        "parents1": "",
+        "parents2": ""
+      }
+    },
+    "monogram": "D & S",
+    "date": "2027-01-31T07:00",
+    "timezone": "Asia/Phnom_Penh",
+    "content": {
+      "km": {
+        "message": "សូមគោរពអញ្ជើញ\nយើងខ្ញុំជាមាតា បិតា មានកិត្តយសសូមគោរពអញ្ញើញ សម្តេច ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា ឧកញ៉ា លោក លោក​ស្រី អ្នកនាង កញ្ញា អញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិតិ្តយស ចម្រើនជោគជ័យ សិរីសួស្ដី ក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍ កូនប្រុស-កូនស្រី របស់យើងខ្ញុំ!",
+        "dressCode": "សម្លៀកបំពាក់ប្រពៃណីខ្មែរ ឬសម្លៀកបំពាក់ផ្លូវការ",
+        "instructions": "សូមអញ្ជើញមកដល់មុនម៉ោង ១៥ នាទី។ មានចំណតរថយន្តនៅមុខទីតាំង។",
+        "story": "យើងបានជួបគ្នាដំបូងនៅភ្នំពេញ ហើយចាប់ពីពេលនោះមក ក្តីស្រលាញ់របស់យើងបានរីកលូតលាស់ដូចផ្កាឈូក។",
+        "thanks": "ខ្ញុំបាទ នាងខ្ញុំ ជាមាតាបិតា កូនប្រុស កូនស្រី សូមគោរពថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមានដ៏ឧត្តុង្គឧត្តមរបស់ សម្តេច ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា ឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ កូនប្រុស កូនស្រីរបស់យើងខ្ញុំ។ សូមមេត្តាទទួលនូវសេចក្តីគោរពដ៏ខ្ពង់ខ្ពស់ពីយើងខ្ញុំ!",
+        "apology": "សូមមេត្តាខន្តី អភ័យទោស ពីសំណាក់ សម្តេច ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា ឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា និងភ្ញៀវកិត្តិយសទាំងអស់ ដោយយើងខ្ញុំពុំបានជូនលិខិតអញ្ជើញដោយផ្ទាល់ដៃ ឬចំពោះកំហុសអក្ខរាវិរុទ្ធ ក្នុងការសរសេរឈ្មោះ។ សូមមេត្តាយោគយល់ និងសូមគោរពអរគុណទុកជាមុន!"
+      },
+      "en": {
+        "message": "We, the parents, have the honour to respectfully invite Samdech, Excellencies, Lok Chumteav, Neak Oknha, Oknha, Ladies and Gentlemen to join us as presiding guests and guests of honour, bringing success and blessings to the wedding ceremony of our son and daughter.",
+        "dressCode": "Traditional Khmer attire or formal wear",
+        "instructions": "Please arrive 15 minutes early. Parking is available in front of the venue.",
+        "story": "We first met in Phnom Penh, and our love has grown ever since, like a lotus rising from the water.",
+        "thanks": "We, the parents of the groom and the bride, express our deepest gratitude to Samdech, Excellencies, Lok Chumteav, Neak Oknha, Oknha, Ladies and Gentlemen for your honourable presence at the wedding ceremony of our son and daughter. Please accept our highest respect!",
+        "apology": "We humbly ask the forgiveness of Samdech, Excellencies, Lok Chumteav, Neak Oknha, Oknha, Ladies and Gentlemen and all our guests of honour for not delivering this invitation by hand, and for any misspelling of names. Thank you in advance for your understanding!"
+      }
+    },
+    "coverImage": "/sample/cover.svg",
+    "partnerPhotos": {
+      "partner1": "",
+      "partner2": ""
+    },
+    "gifts": [],
+    "theme": {
+      "background": "#F4F0E6",
+      "accent": "#C2A14D",
+      "secondary": "#0E5A43",
+      "tertiary": "#083B2C",
+      "text": "#1E2B26",
+      "headingFont": "serif",
+      "motif": "kbach",
+      "style": "emerald"
+    },
+    "defaultLocale": "en",
+    "rsvp": {
+      "deadline": "2027-01-25T23:59",
+      "formUrl": ""
+    },
+    "privacy": {
+      "allowIndexing": false
+    },
+    "textOrder": [
+      "story",
+      "thanks",
+      "apology"
+    ],
+    "musicUrl": "",
+    "contact": {
+      "name": "Sample contact",
+      "phone": "+855 12 345 678",
+      "email": ""
+    },
+    "share": {
+      "km": {
+        "title": "ដារ៉ា & សុភា | ពិធីអាពាហ៍ពិពាហ៍",
+        "description": "សូមគោរពអញ្ជើញចូលរួមពិធីអាពាហ៍ពិពាហ៍របស់យើង។"
+      },
+      "en": {
+        "title": "Dara & Sophea | Wedding Invitation",
+        "description": "You are invited to celebrate our wedding."
+      }
+    },
+    "createdAt": "2026-12-01T16:21:45.440Z",
+    "updatedAt": "2026-12-01T16:21:45.440Z"
+  },
+  "rKfbuHC64RK35F9p": {
+    "id": "rKfbuHC64RK35F9p",
+    "slug": "demo-modern",
+    "isSample": true,
+    "names": {
+      "km": {
+        "partner1": "ដារ៉ា",
+        "partner2": "សុភា",
+        "parents1": "",
+        "parents2": ""
+      },
+      "en": {
+        "partner1": "Dara",
+        "partner2": "Sophea",
+        "parents1": "",
+        "parents2": ""
+      }
+    },
+    "monogram": "D & S",
+    "date": "2027-01-31T07:00",
+    "timezone": "Asia/Phnom_Penh",
+    "content": {
+      "km": {
+        "message": "សូមគោរពអញ្ជើញ\nយើងខ្ញុំជាមាតា បិតា មានកិត្តយសសូមគោរពអញ្ញើញ សម្តេច ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា ឧកញ៉ា លោក លោក​ស្រី អ្នកនាង កញ្ញា អញ្ជើញចូលរួមជាអធិបតី និងជាភ្ញៀវកិតិ្តយស ចម្រើនជោគជ័យ សិរីសួស្ដី ក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍ កូនប្រុស-កូនស្រី របស់យើងខ្ញុំ!",
+        "dressCode": "សម្លៀកបំពាក់ប្រពៃណីខ្មែរ ឬសម្លៀកបំពាក់ផ្លូវការ",
+        "instructions": "សូមអញ្ជើញមកដល់មុនម៉ោង ១៥ នាទី។ មានចំណតរថយន្តនៅមុខទីតាំង។",
+        "story": "យើងបានជួបគ្នាដំបូងនៅភ្នំពេញ ហើយចាប់ពីពេលនោះមក ក្តីស្រលាញ់របស់យើងបានរីកលូតលាស់ដូចផ្កាឈូក។",
+        "thanks": "ខ្ញុំបាទ នាងខ្ញុំ ជាមាតាបិតា កូនប្រុស កូនស្រី សូមគោរពថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះវត្តមានដ៏ឧត្តុង្គឧត្តមរបស់ សម្តេច ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា ឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា ក្នុងពិធីសិរីមង្គលអាពាហ៍ពិពាហ៍ កូនប្រុស កូនស្រីរបស់យើងខ្ញុំ។ សូមមេត្តាទទួលនូវសេចក្តីគោរពដ៏ខ្ពង់ខ្ពស់ពីយើងខ្ញុំ!",
+        "apology": "សូមមេត្តាខន្តី អភ័យទោស ពីសំណាក់ សម្តេច ឯកឧត្តម លោកជំទាវ អ្នកឧកញ៉ា ឧកញ៉ា លោក លោកស្រី អ្នកនាង កញ្ញា និងភ្ញៀវកិត្តិយសទាំងអស់ ដោយយើងខ្ញុំពុំបានជូនលិខិតអញ្ជើញដោយផ្ទាល់ដៃ ឬចំពោះកំហុសអក្ខរាវិរុទ្ធ ក្នុងការសរសេរឈ្មោះ។ សូមមេត្តាយោគយល់ និងសូមគោរពអរគុណទុកជាមុន!"
+      },
+      "en": {
+        "message": "We, the parents, have the honour to respectfully invite Samdech, Excellencies, Lok Chumteav, Neak Oknha, Oknha, Ladies and Gentlemen to join us as presiding guests and guests of honour, bringing success and blessings to the wedding ceremony of our son and daughter.",
+        "dressCode": "Traditional Khmer attire or formal wear",
+        "instructions": "Please arrive 15 minutes early. Parking is available in front of the venue.",
+        "story": "We first met in Phnom Penh, and our love has grown ever since, like a lotus rising from the water.",
+        "thanks": "We, the parents of the groom and the bride, express our deepest gratitude to Samdech, Excellencies, Lok Chumteav, Neak Oknha, Oknha, Ladies and Gentlemen for your honourable presence at the wedding ceremony of our son and daughter. Please accept our highest respect!",
+        "apology": "We humbly ask the forgiveness of Samdech, Excellencies, Lok Chumteav, Neak Oknha, Oknha, Ladies and Gentlemen and all our guests of honour for not delivering this invitation by hand, and for any misspelling of names. Thank you in advance for your understanding!"
+      }
+    },
+    "coverImage": "/sample/cover.svg",
+    "partnerPhotos": {
+      "partner1": "",
+      "partner2": ""
+    },
+    "gifts": [],
+    "theme": {
+      "background": "#F8F7F4",
+      "accent": "#A88B5E",
+      "secondary": "#1E1E1E",
+      "tertiary": "#111111",
+      "text": "#2B2B2B",
+      "headingFont": "sans",
+      "motif": "none",
+      "style": "modern"
+    },
+    "defaultLocale": "en",
+    "rsvp": {
+      "deadline": "2027-01-25T23:59",
+      "formUrl": ""
+    },
+    "privacy": {
+      "allowIndexing": false
+    },
+    "textOrder": [
+      "story",
+      "thanks",
+      "apology"
+    ],
+    "musicUrl": "",
+    "contact": {
+      "name": "Sample contact",
+      "phone": "+855 12 345 678",
+      "email": ""
+    },
+    "share": {
+      "km": {
+        "title": "ដារ៉ា & សុភា | ពិធីអាពាហ៍ពិពាហ៍",
+        "description": "សូមគោរពអញ្ជើញចូលរួមពិធីអាពាហ៍ពិពាហ៍របស់យើង។"
+      },
+      "en": {
+        "title": "Dara & Sophea | Wedding Invitation",
+        "description": "You are invited to celebrate our wedding."
+      }
+    },
+    "createdAt": "2026-12-01T16:21:45.440Z",
+    "updatedAt": "2026-12-01T16:21:45.440Z"
   }
 }

@@ -245,6 +245,31 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wedding.style-ruby .section-icon { color: var(--c-secondary); }
 .wedding.style-ruby .section-icon::before { display: none; }
 
+/* Emerald style: ivory paper framed like a formal card (a gold rule inside a jade band), with gold kbach
+   ornament from the theme's motif. Section titles in spaced small capitals over a short gold rule. */
+.wedding.style-emerald main {
+  width: min(36rem, 100% - 1.75rem); margin: var(--space-5) auto;
+  border: 1px solid color-mix(in oklab, var(--c-accent) 75%, transparent);
+  outline: 5px solid var(--c-secondary); outline-offset: 5px;
+  box-shadow: 0 0 0 11px color-mix(in oklab, var(--c-accent) 55%, transparent), 0 30px 60px -24px rgb(8 59 44 / 0.45);
+}
+.wedding.style-emerald .btn { border-radius: 3px; letter-spacing: 0.04em; }
+.wedding.style-emerald .btn-primary { background: var(--c-secondary); border-color: var(--c-accent); }
+.wedding.style-emerald .section-title { font-family: var(--font-serif); font-weight: 600; font-size: 1.3rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--c-secondary); }
+.wedding.style-emerald .section-title::after { content: ''; display: block; width: 3rem; height: 1px; margin: var(--space-2) auto 0; background: var(--c-accent); }
+.wedding.style-emerald .section-title:lang(km) { font-size: 1.5rem; letter-spacing: 0.02em; text-transform: none; }
+.wedding.style-emerald .section-icon { color: var(--c-accent); }
+
+/* Modern style: flat ivory (no paper grain), charcoal type in light sans headings, square edges, no ornament */
+.wedding.style-modern { --paper: none; }
+.wedding.style-modern .btn { border-radius: 0; font-size: 0.85rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.wedding.style-modern .btn:lang(km) { font-size: 0.95rem; letter-spacing: 0; text-transform: none; }
+.wedding.style-modern .btn-primary { background: var(--c-secondary); border-color: var(--c-secondary); }
+.wedding.style-modern .section-title { font-family: var(--font-heading); font-weight: 300; font-size: clamp(1.9rem, 7vw, 2.5rem); letter-spacing: -0.01em; color: var(--c-tertiary); }
+.wedding.style-modern .section-title:lang(km) { font-weight: 400; font-size: 1.6rem; line-height: 1.6; }
+.wedding.style-modern .section-icon { display: none; }
+.wedding.style-modern :is(.card, .frame, .photo, .photo img, .thumb, .pic, .mat, .countdown, .unit) { border-radius: 0; }
+
 /* Phones draw date and time boxes their own way (taller, text centred); match the other boxes */
 .field input[type='date'], .field input[type='datetime-local'], .field input[type='time'] {
   -webkit-appearance: none; appearance: none; text-align: left; line-height: normal;
