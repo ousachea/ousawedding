@@ -7,10 +7,31 @@ const { data: site } = await useFetch<SiteInfo>('/api/public/site', { key: 'site
 const name = computed(() => site.value?.name || 'Theab Online')
 const demo = (key: string) => localePath(`/demo-${key}`)
 
+// Link previews (Facebook, Telegram…): the site's own card, at a full address with its size
+const siteUrl = useRuntimeConfig().public.siteUrl || useRequestURL().origin
+useSeoMeta({
+  ogType: 'website',
+  // With the closing slash, as Netlify serves it: Facebook won't follow a redirect for og:url
+  ogUrl: () => `${siteUrl}${localePath('/templates')}/`,
+  ogSiteName: () => name.value,
+  ogImage: `${siteUrl}${OG_DEFAULT_IMAGE}`,
+  ogImageSecureUrl: `${siteUrl}${OG_DEFAULT_IMAGE}`,
+  ogImageType: 'image/jpeg',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: () => name.value,
+  twitterCard: 'summary_large_image',
+  twitterImage: `${siteUrl}${OG_DEFAULT_IMAGE}`,
+}, { tagPriority: 'critical' })
+
 useHead(() => ({
   title: `${t('templates.title')} · ${name.value}`,
   htmlAttrs: { lang: locale.value },
-  meta: [{ name: 'description', content: t('templates.lead') }],
+  meta: [
+    { name: 'description', content: t('templates.lead') },
+    { property: 'og:title', content: `${t('templates.title')} · ${name.value}` },
+    { property: 'og:description', content: t('templates.lead') },
+  ],
 }))
 </script>
 

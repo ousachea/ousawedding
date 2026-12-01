@@ -3,6 +3,8 @@
 // address (/<couple>); this page only introduces the service and how to get in touch.
 const { t, locale } = useI18n()
 const { data: site } = await useFetch<SiteInfo>('/api/public/site', { key: 'site' })
+// Couples who agreed to be shown here (Admin → Share → Show on the business home page)
+const { data: showcase } = await useFetch<ShowcaseWedding[]>('/api/public/showcase', { key: 'showcase' })
 const loc = computed(() => locale.value as Locale)
 const name = computed(() => site.value?.name || 'Theab Online')
 const tagline = computed(() => site.value?.tagline[loc.value] || t('home.tagline'))
@@ -180,6 +182,23 @@ async function sendForm() {
 const telegramUrl = computed(() => site.value?.telegram && `https://t.me/${site.value.telegram}`)
 const hasContact = computed(() => !!(site.value && (site.value.telegram || site.value.phone || site.value.facebook || site.value.email)))
 
+// Link previews (Facebook, Telegram…): the site's own card, at a full address with its size
+const siteUrl = useRuntimeConfig().public.siteUrl || useRequestURL().origin
+useSeoMeta({
+  ogType: 'website',
+  // With the closing slash, as Netlify serves it: Facebook won't follow a redirect for og:url
+  ogUrl: () => `${siteUrl}${localePath('/').replace(/\/?$/, '/')}`,
+  ogSiteName: () => name.value,
+  ogImage: `${siteUrl}${OG_DEFAULT_IMAGE}`,
+  ogImageSecureUrl: `${siteUrl}${OG_DEFAULT_IMAGE}`,
+  ogImageType: 'image/jpeg',
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: () => name.value,
+  twitterCard: 'summary_large_image',
+  twitterImage: `${siteUrl}${OG_DEFAULT_IMAGE}`,
+}, { tagPriority: 'critical' })
+
 useHead(() => ({
   title: `${name.value} · ${t('home.eyebrow')}`,
   htmlAttrs: { lang: loc.value },
@@ -204,16 +223,28 @@ useHead(() => ({
     <main>
       <section class="hero">
         <div class="hero-text">
+          <p class="eyebrow"><WeddingIcon name="lotus" />{{ t('home.eyebrow') }}</p>
           <h1>{{ tagline }}</h1>
+          <svg class="flourish" viewBox="0 0 220 16" aria-hidden="true"><path d="M2 9c30-8 52-8 78 0s48 8 70 0 44-8 68-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
           <p class="lead">{{ about }}</p>
           <div class="ctas">
             <a v-if="telegramUrl" :href="telegramUrl" class="btn btn-primary" target="_blank" rel="noopener">{{ t('home.ctaTelegram') }}</a>
             <a v-else href="#contact" class="btn btn-primary">{{ t('home.ctaContact') }}</a>
             <a href="#try" class="btn btn-ghost">{{ t('home.ctaStyles') }}</a>
           </div>
+          <ul class="hero-points">
+            <li v-for="n in 3" :key="n"><WeddingIcon name="check" />{{ t(`home.heroPoints.${n}`) }}</li>
+          </ul>
+          <p v-if="showPrices" class="from">{{ t('home.heroFrom') }} <strong class="tabular">{{ money(pricing!.base) }}</strong></p>
         </div>
         <div id="try" class="try">
-          <AppPhone ref="phone" :src="previewUrl" :title="t('home.previewTitle')" :bar="bar.bar" :ink="bar.ink" :loading="loading" @load="onFrameLoad" />
+          <!-- The phone on a soft gold arch, with what the couple sees on Telegram floating beside it -->
+          <div class="phone-stage">
+            <span class="arch" aria-hidden="true" />
+            <AppPhone ref="phone" :src="previewUrl" :title="t('home.previewTitle')" :bar="bar.bar" :ink="bar.ink" :loading="loading" @load="onFrameLoad" />
+            <p class="float float-a" aria-hidden="true"><span class="float-icon"><WeddingIcon name="envelope" /></span>{{ t('home.heroOpened') }}</p>
+            <p class="float float-b" aria-hidden="true"><span class="float-icon"><WeddingIcon name="heart" /></span>{{ t('home.heroComing') }}</p>
+          </div>
           <div class="controls">
             <!-- Each style as a small envelope in its own colours, so the choice shows before the preview loads -->
             <div class="style-cards" role="radiogroup" :aria-label="t('home.stylesTitle')">
@@ -248,6 +279,24 @@ useHead(() => ({
             </div>
           </div>
         </div>
+      </section>
+
+      <section v-if="showcase?.length" id="couples" class="block" aria-labelledby="couples-title">
+        <h2 id="couples-title" v-reveal>{{ t('home.couplesTitle') }}</h2>
+        <p v-reveal="80" class="block-lead">{{ t('home.couplesLead') }}</p>
+        <ul class="couples">
+          <li v-for="(c, i) in showcase" :key="c.slug" v-reveal="100 + (i % 3) * 40">
+            <!-- A full page load: the invitation opens with its envelope, as a guest sees it -->
+            <a :href="localePath(`/${c.slug}`) + '/'" class="couple" :style="{ '--accent': c.accent }">
+              <span class="couple-img"><img :src="c.image" :style="{ objectPosition: c.imagePosition }" alt="" width="1200" height="630" loading="lazy"></span>
+              <span class="couple-body">
+                <span class="couple-names">{{ c.names[loc] }}</span>
+                <span class="couple-date">{{ c.date[loc] }}</span>
+                <span class="couple-cta">{{ t('home.couplesOpen') }} <span aria-hidden="true">→</span></span>
+              </span>
+            </a>
+          </li>
+        </ul>
       </section>
 
       <section class="block" aria-labelledby="features-title">
@@ -483,7 +532,39 @@ useHead(() => ({
 
 /* Hero: words on the left, a phone showing an invitation on the right (stacked on phones) */
 .hero { display: grid; gap: var(--space-7); align-items: center; padding-block: var(--space-7) var(--space-8); }
-@media (min-width: 860px) { .hero { grid-template-columns: 1.2fr 1fr; } }
+.eyebrow { display: inline-flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); padding: 0.35rem 0.9rem 0.35rem 0.6rem; border-radius: 999px; background: color-mix(in oklab, var(--c-gold) 16%, var(--c-surface)); box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-gold) 40%, transparent) inset; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-accent-ink); }
+.eyebrow:lang(km) { letter-spacing: 0; text-transform: none; font-size: 0.95rem; }
+.eyebrow .icon { width: 1.1rem; height: 1.1rem; color: var(--c-gold-deep, var(--c-accent-ink)); }
+.flourish { display: block; width: 9rem; height: 1rem; margin: calc(var(--space-2) * -1) 0 var(--space-4); color: var(--c-gold); }
+.hero-points { display: grid; gap: var(--space-2); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+.hero-points li { display: flex; align-items: center; gap: var(--space-2); font-weight: 500; }
+.hero-points .icon { flex: none; width: 1.35rem; height: 1.35rem; padding: 3px; border-radius: 50%; stroke-width: 2.2; color: var(--c-on-secondary); background: var(--c-secondary); }
+.from { margin: var(--space-4) 0 0; color: var(--c-muted); }
+.from strong { color: var(--c-secondary); font-size: 1.15rem; }
+
+/* The phone's stage: a gold-edged arch behind it, and two Telegram-style notes floating at its sides */
+.phone-stage { position: relative; display: grid; place-items: center; padding: var(--space-5) var(--space-6) 0; }
+.arch { position: absolute; inset: 0 2% 10%; border-radius: 999px 999px 2rem 2rem; background: radial-gradient(circle at 50% 28%, color-mix(in oklab, var(--c-gold) 34%, transparent), transparent 72%), color-mix(in oklab, var(--c-secondary) 9%, var(--c-surface)); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--c-gold) 70%, transparent) inset, 0 0 0 10px color-mix(in oklab, var(--c-gold) 12%, transparent); }
+.phone-stage > :not(.arch, .float) { position: relative; }
+.float { position: absolute; z-index: 1; display: flex; align-items: center; gap: var(--space-2); max-width: 13rem; margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft), 0 14px 30px -12px rgb(45 22 64 / 0.35); font-size: 0.85rem; font-weight: 500; line-height: 1.3; }
+.float-icon { display: grid; place-items: center; flex: none; width: 2rem; height: 2rem; border-radius: 50%; color: var(--c-on-secondary); background: var(--c-secondary); }
+.float-icon .icon { width: 1.05rem; height: 1.05rem; }
+.float-a { top: 11%; left: -3.5rem; }
+.float-b { bottom: 13%; right: -3.5rem; }
+@media (max-width: 1100px) { .float-a { left: -1rem; } .float-b { right: -1rem; } }
+.float-b .float-icon { background: var(--c-gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .float-a { animation: bob 6s ease-in-out infinite; }
+  .float-b { animation: bob 6s ease-in-out -3s infinite; }
+}
+@keyframes bob { 50% { translate: 0 -8px; } }
+/* Narrow screens: no room beside the phone, so the notes stay out of the way */
+@media (max-width: 520px) { .float { display: none; } .phone-stage { padding-inline: 0; } }
+/* Wide: the words stay in view beside the tall phone-and-controls column instead of centring against it */
+@media (min-width: 860px) {
+  .hero { grid-template-columns: 1.2fr 1fr; align-items: start; }
+  .hero-text { position: sticky; top: 7rem; padding-top: var(--space-7); }
+}
 .hero h1 { margin-block: 0 var(--space-4); font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1.08; color: var(--c-tertiary); text-wrap: balance; }
 .hero h1:lang(km) { line-height: 1.5; font-size: clamp(1.8rem, 5vw, 2.6rem); }
 .lead { font-size: 1.1rem; color: var(--c-muted); max-width: 34rem; text-wrap: pretty; }
@@ -531,6 +612,23 @@ useHead(() => ({
 .block-lead { text-align: center; color: var(--c-muted); margin: var(--space-2) auto 0; max-width: 36rem; }
 .block h3 { text-wrap: balance; font-size: 1.15rem; color: var(--c-secondary); margin-block: var(--space-3) var(--space-1); }
 
+/* Couples who chose us: their invitation's cover as a card, tinted with their own colour */
+.couples { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-5); margin: var(--space-6) 0 0; padding: 0; list-style: none; }
+.couples > li { width: min(100%, 22rem); }
+.couple { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft), var(--shadow); color: var(--c-text); text-decoration: none; transition: translate 0.25s var(--ease-out), box-shadow 0.25s; }
+.couple-img { aspect-ratio: 1200 / 630; overflow: hidden; background: color-mix(in oklab, var(--accent) 15%, var(--c-bg)); }
+.couple-img img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.5s var(--ease-out); }
+.couple-body { display: grid; gap: var(--space-1); padding: var(--space-4) var(--space-5) var(--space-5); border-top: 3px solid var(--accent); }
+.couple-names { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 600; color: var(--c-tertiary); text-wrap: balance; }
+.couple-names:lang(km), .couple-date:lang(km) { line-height: 1.6; }
+.couple-date { color: var(--c-muted); font-size: 0.95rem; }
+.couple-cta { margin-top: var(--space-2); font-size: 0.9rem; font-weight: 600; color: var(--accent); }
+.couple:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 3px; }
+.couple:active { scale: 0.99; }
+@media (hover: hover) {
+  .couple:hover { translate: 0 -3px; box-shadow: 0 0 0 1px var(--c-line), 0 24px 40px -20px rgb(45 22 64 / 0.4); }
+  .couple:hover .couple-img img { scale: 1.04; }
+}
 .features { list-style: none; margin: var(--space-6) 0 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
 /* Six features: two rows of three, never four and two */
 @media (min-width: 860px) { .features { grid-template-columns: repeat(3, 1fr); } }
@@ -707,6 +805,8 @@ useHead(() => ({
   .hero-text > :nth-child(2) { animation-delay: 0.1s; }
   .hero-text > :nth-child(3) { animation-delay: 0.2s; }
   .hero-text > :nth-child(4) { animation-delay: 0.3s; }
+  .hero-text > :nth-child(5) { animation-delay: 0.4s; }
+  .hero-text > :nth-child(n + 6) { animation-delay: 0.5s; }
   .try { animation-delay: 0.35s; animation-duration: 0.9s; }
 }
 @keyframes bump { 40% { scale: 1.12; } }

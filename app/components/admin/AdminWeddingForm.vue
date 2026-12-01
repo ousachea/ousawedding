@@ -493,6 +493,7 @@ async function copyLink() {
                 <p class="hint tabular">{{ site }}/{{ draft.slug }}</p>
               </div>
               <label class="check"><input v-model="draft.privacy.allowIndexing" type="checkbox"> {{ t('admin.settings.allowIndexing') }}</label>
+              <label class="check"><input v-model="draft.privacy.showcase" type="checkbox"> {{ t('admin.settings.showcase') }}</label>
               <div class="section-head">
                 <h2>{{ t('admin.dashboard.publishTitle') }}</h2>
                 <p class="hint">{{ t('admin.dashboard.publishHint') }}</p>

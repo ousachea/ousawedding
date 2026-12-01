@@ -35,16 +35,26 @@ const LIMITS = { title: 60, description: 160 }
 // Link-preview crop: click the photo to choose the point kept in view. The cover is cropped here to 1200×630
 // and saved as its own image, since chat apps otherwise crop the middle of the whole cover themselves.
 const emit = defineEmits<{ shareImage: [value: Wedding['shareImage']] }>()
-const { base } = useCurrentWedding()
+const { base, id: weddingId } = useCurrentWedding()
 const api = useAdminApi()
 const { push } = useToasts()
 const sharePosition = computed(() => (props.draft.shareImage?.cover === props.draft.coverImage ? props.draft.shareImage.position : '50% 50%'))
 const cropping = ref(false)
-async function setSharePosition(event: MouseEvent) {
-  if (cropping.value) return
+function setSharePosition(event: MouseEvent) {
   const box = (event.currentTarget as HTMLElement).getBoundingClientRect()
   const clamp = (v: number) => Math.min(Math.max(v, 0), 1)
-  const [px, py] = [clamp((event.clientX - box.left) / box.width), clamp((event.clientY - box.top) / box.height)]
+  makeShareImage(clamp((event.clientX - box.left) / box.width), clamp((event.clientY - box.top) / box.height), true)
+}
+// A cover with no link-preview image of its own gets one cropped around the middle straight away, so links
+// shared on Facebook always have a JPEG to show (it won't show SVG, and often not WebP). Once per cover.
+const autoTried = new Set<string>()
+watch(() => [props.draft.coverImage, weddingId.value] as const, ([cover, id]) => {
+  if (!cover || !id || props.draft.shareImage?.cover === cover || autoTried.has(cover)) return
+  autoTried.add(cover)
+  makeShareImage(0.5, 0.5, false)
+}, { immediate: true, flush: 'post' })
+async function makeShareImage(px: number, py: number, announce: boolean) {
+  if (cropping.value) return
   const pct = (v: number) => `${Math.round(v * 1000) / 10}%`
   cropping.value = true
   try {
@@ -65,10 +75,10 @@ async function setSharePosition(event: MouseEvent) {
     form.append('position', `${pct(px)} ${pct(py)}`)
     const updated = await api<Wedding>(`${base.value}/share-image`, { method: 'POST', body: form })
     emit('shareImage', updated.shareImage)
-    push(t('common.saved'))
+    if (announce) push(t('common.saved'))
   } catch (e) {
     // api() already shows its own errors; this covers a photo that can't be loaded or drawn
-    if (!(e as { statusCode?: number }).statusCode) push(t('common.error'), 'error')
+    if (announce && !(e as { statusCode?: number }).statusCode) push(t('common.error'), 'error')
   } finally {
     cropping.value = false
   }

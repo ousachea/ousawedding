@@ -176,7 +176,12 @@ const description = computed(() => meta.value.description)
 const cover = computed(() => data.value!.gallery.find(g => g.url === w.value.coverImage))
 // The cropped link-preview image, while it still matches the current cover photo
 const shareImage = computed(() => (w.value.shareImage?.cover === w.value.coverImage ? w.value.shareImage.url : undefined))
-const coverType = computed(() => ({ webp: 'image/webp', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', svg: 'image/svg+xml' } as Record<string, string>)[w.value.coverImage.split('.').pop()!.toLowerCase()])
+const coverType = computed(() => ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png' } as Record<string, string>)[w.value.coverImage.split('.').pop()!.toLowerCase()])
+// What link previews show: the cropped JPEG, else the cover if it's a JPEG or PNG, else the site's own card.
+// Facebook never shows SVG and often drops WebP, so those always fall back to a picture it can show.
+const og = computed(() => shareImage.value ? { url: shareImage.value, type: 'image/jpeg', width: 1200, height: 630 }
+  : coverType.value ? { url: w.value.coverImage, type: coverType.value, width: cover.value?.width, height: cover.value?.height }
+    : { url: OG_DEFAULT_IMAGE, type: 'image/jpeg', width: 1200, height: 630 })
 
 // Event details for search engines (schema.org), from the first to the last item of the schedule
 const eventLd = computed(() => {
@@ -221,17 +226,18 @@ useSeoMeta({
   ogType: 'website',
   ogUrl: () => pageUrl.value,
   ogSiteName: () => names.value,
-  ogImage: () => abs(shareImage.value ?? w.value.coverImage),
-  ogImageType: () => (shareImage.value ? 'image/jpeg' : coverType.value) as 'image/webp',
-  ogImageWidth: () => (shareImage.value ? 1200 : cover.value?.width),
-  ogImageHeight: () => (shareImage.value ? 630 : cover.value?.height),
+  ogImage: () => abs(og.value.url),
+  ogImageSecureUrl: () => abs(og.value.url),
+  ogImageType: () => og.value.type as 'image/jpeg',
+  ogImageWidth: () => og.value.width,
+  ogImageHeight: () => og.value.height,
   ogImageAlt: () => L(cover.value?.alt ?? { km: '', en: '' }) || names.value,
   ogLocale: () => (loc.value === 'km' ? 'km_KH' : 'en_US'),
   ogLocaleAlternate: () => (loc.value === 'km' ? 'en_US' : 'km_KH'),
   twitterCard: 'summary_large_image',
   twitterTitle: () => meta.value.cardTitle,
   twitterDescription: () => description.value,
-  twitterImage: () => abs(shareImage.value ?? w.value.coverImage),
+  twitterImage: () => abs(og.value.url),
   robots: () => (w.value.privacy.allowIndexing ? 'index, follow' : 'noindex, nofollow'),
 // First in <head>, before the page's styles: link-preview robots read only the start of a page
 }, { tagPriority: 'critical' })

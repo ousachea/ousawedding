@@ -35,6 +35,9 @@ export function withSpouse(name: string, spouse: Spouse | undefined, locale: 'km
   const other = guestNameFromLink(spouse, locale)
   return locale === 'km' ? `${name} និង${other}` : `${name} & ${other}`
 }
+/** The site's own 1200×630 link-preview card (public/og-default.jpg), for pages with no photo Facebook can show */
+export const OG_DEFAULT_IMAGE = '/og-default.jpg'
+
 /**
  * The invitation styles, each with a live sample at /demo-<key>. dot: the style's main colour;
  * bar/ink: the colour of the invitation's top bar and its text, so a phone's status bar can match.

@@ -391,6 +391,7 @@
       "language": "Default invitation language",
       "privacy": "Privacy",
       "allowIndexing": "Allow search engines to list the invitation (not recommended)",
+      "showcase": "Show on the business home page (only with the couple’s permission)",
       "music": "Background music (optional, MP3 or M4A)",
       "musicUpload": "Upload music",
       "musicUploading": "Uploading…",
@@ -648,6 +649,17 @@
     "ctaTelegram": "Message us on Telegram",
     "ctaContact": "Get in touch",
     "ctaStyles": "Try the styles",
+    "heroPoints": {
+      "1": "In Khmer and English, one tap to switch",
+      "2": "Every guest greeted by name and title",
+      "3": "Replies arrive on your Telegram"
+    },
+    "heroFrom": "From",
+    "heroOpened": "Mr. Sok Dara opened your invitation",
+    "heroComing": "2 guests are coming",
+    "couplesTitle": "Couples who chose us",
+    "couplesLead": "Real invitations, shared with each couple’s permission. Open one to see it as their guests did.",
+    "couplesOpen": "Open their invitation",
     "featuresTitle": "Everything in one link",
     "features": {
       "envelope": {

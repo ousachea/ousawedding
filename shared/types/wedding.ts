@@ -59,7 +59,8 @@ export interface Wedding {
     // Where guests reply, e.g. a Google Form; empty hides the button
     formUrl: string
   }
-  privacy: { allowIndexing: boolean }
+  // showcase: the couple agreed to appear on the business home page
+  privacy: { allowIndexing: boolean, showcase?: boolean }
   // Page order of the text blocks; missing on weddings saved before it existed
   textOrder?: TextBlock[]
   musicUrl: string
@@ -145,6 +146,16 @@ export interface Admin {
 
 /** What the public invitation page receives: no guest data. */
 /** The business page at the site root (content/site.json) */
+/** A couple shown on the business home page (see server/api/public/showcase.get.ts) */
+export interface ShowcaseWedding {
+  slug: string
+  names: Record<Locale, string>
+  date: Record<Locale, string>
+  image: string
+  imagePosition: string
+  accent: string
+}
+
 export interface SiteInfo {
   name: string
   tagline: Record<Locale, string>

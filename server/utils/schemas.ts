@@ -57,7 +57,7 @@ export const weddingSchema = z.object({
   defaultLocale: locale,
   // Replies go to a Google Form (or any form): the invitation links to it until the deadline
   rsvp: z.object({ deadline: localDateTime, formUrl: url }),
-  privacy: z.object({ allowIndexing: z.boolean() }),
+  privacy: z.object({ allowIndexing: z.boolean(), showcase: z.boolean().optional() }),
   textOrder: z.array(z.enum(TEXT_BLOCKS)).length(TEXT_BLOCKS.length).refine(o => new Set(o).size === o.length, 'Each block once').default([...TEXT_BLOCKS]),
   musicUrl: url,
   contact: z.object({ name: text(120), phone: text(40), email: z.union([z.literal(''), z.email()]) }),

@@ -57,7 +57,8 @@
       "formUrl": ""
     },
     "privacy": {
-      "allowIndexing": false
+      "allowIndexing": false,
+      "showcase": true
     },
     "textOrder": [
       "story",
