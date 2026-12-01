@@ -22,8 +22,8 @@ const floral = computed(() => w.value.theme.style === 'floral')
 
 // Floral style: the flower clusters slide as the phone tilts (gyroscope). Each cluster's transform is set directly:
 // a CSS variable on the page would make the browser restyle every element on every frame.
-// iOS only reports tilt after the visitor allows it, and the request must come from a tap, so it is asked
-// on the first tap (usually "Open invitation" on the envelope). Smoothed so the flowers drift, not jitter.
+// iOS only reports tilt after the visitor allows it with the Tilt switch in the sections menu.
+// Smoothed so the flowers drift, not jitter.
 // Only clusters on screen move, and none while the page scrolls (a hand scrolling tilts the phone too, and the
 // scroll should have the phone to itself); they glide back into place once it stops.
 const page = ref<HTMLElement>()
@@ -71,15 +71,10 @@ onMounted(() => {
     target = motion.value ? [clamp(e.gamma / 20), clamp((e.beta - level) / 20)] : [0, 0]
     if (!scrolling) frame ||= requestAnimationFrame(step)
   }
-  const start = () => addEventListener('deviceorientation', onTilt)
-  // Called on DeviceOrientationEvent itself: Safari rejects a detached call ("Illegal invocation")
-  const DOE = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
-  const askOnTap = () => DOE.requestPermission!().then(s => s === 'granted' && start()).catch(() => {})
-  if (typeof DOE.requestPermission === 'function') addEventListener('click', askOnTap, { once: true })
-  else start()
+  // iPhones send nothing until the guest allows it with the Tilt switch in the sections menu
+  addEventListener('deviceorientation', onTilt)
   stopTilt = () => {
     removeEventListener('deviceorientation', onTilt)
-    removeEventListener('click', askOnTap)
     removeEventListener('scroll', onScroll)
     clearTimeout(scrolling)
     cancelAnimationFrame(frame)

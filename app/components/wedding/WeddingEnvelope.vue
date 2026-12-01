@@ -34,15 +34,8 @@ function finish() {
   emit('opened')
 }
 
-// iPhone Safari only sends tilt (used by the hero's Polaroids) after asking, and the ask must come from a tap
-function askMotion() {
-  const D = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined
-  D?.requestPermission?.().catch(() => {})
-}
-
 function open() {
   if (state.value !== 'closed') return
-  askMotion()
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return finish()
   state.value = 'opening'
   // The letter rises by 1.15s and stays up long enough to read its line, then the envelope fades
@@ -51,7 +44,6 @@ function open() {
 }
 
 function skip() {
-  askMotion()
   finish()
 }
 

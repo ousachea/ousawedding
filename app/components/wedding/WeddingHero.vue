@@ -16,7 +16,7 @@ const dateParts = computed(() => localDateParts(new Date(props.data.dateUtc), lo
 
 const step = (i: number) => ({ '--i': i })
 
-// The Polaroids lean as the phone is tilted (the envelope tap asks iPhones for motion access).
+// The Polaroids lean as the phone is tilted (iPhones ask for motion access from the Tilt switch in the sections menu).
 // Sets each Polaroid's transform directly once per frame: a CSS variable on the hero would make the browser
 // restyle everything in it on every frame. Desktops send no events, so they stay still.
 const hero = ref<HTMLElement>()
