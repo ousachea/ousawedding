@@ -713,6 +713,12 @@
     "tryPlaceholder": "e.g. Mr Sok Dara",
     "needTitle": "What we’ll need from you",
     "needLead": "Send what you have; we’ll help with the rest.",
+    "linksTitle": "Every guest, greeted by name",
+    "linksLead": "Each guest gets their own link. Start the name with a title and the envelope writes it out properly, in English and Khmer.",
+    "linksLink": "In the link",
+    "linksTry": "Show {name} in the sample invitation",
+    "linksSpouse": "Coming with",
+    "linksSpouses": { "none": "On their own", "wife": "And wife", "husband": "And husband" },
     "need": {
       "1": "Both your names, in Khmer and English",
       "2": "Your parents’ names, as they should appear",

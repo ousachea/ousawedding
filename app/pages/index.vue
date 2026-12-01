@@ -28,7 +28,21 @@ const style = ref<typeof styles[number]['key']>('classic')
 const bar = computed(() => styles.find(st => st.key === style.value)!)
 const previewLang = ref<Locale>(loc.value)
 const guest = ref('')
-const previewUrl = computed(() => `${previewLang.value === 'km' ? '/km' : ''}/demo-${style.value}/${guest.value.trim() ? `?to=${encodeURIComponent(guest.value.trim())}` : ''}`)
+const spouse = ref<Spouse>('')
+const previewUrl = computed(() => `${previewLang.value === 'km' ? '/km' : ''}/demo-${style.value}/${guest.value.trim() ? `?to=${encodeURIComponent(guest.value.trim())}${spouse.value && !/And|&|\band\b/.test(guest.value) ? `&with=${spouse.value}` : ''}` : ''}`)
+// Personal links: a sample of the titles a link can start with, written out by the same code the invitation uses
+const LINK_NAMES = ['MrSokDara', 'MrsSokDara', 'MrAndMrsSokDara', 'MsSokDara', 'MissSokDara', 'DrSokDara', 'HESokDara', 'HEAndLokChumteavSokDara', 'LokChumteavSokDara', 'OknhaSokDara', 'OknhaAndLokChumteavSokDara', 'SamdechSokDara', 'LokKruSokDara', 'NeakKruSokDara']
+// "And wife" / "and husband" only goes on a single guest: couples' titles already name both
+const SPOUSES = ['', 'wife', 'husband'] as const
+const linkRows = computed(() => LINK_NAMES.map((raw) => {
+  const sp = /And/.test(raw) ? '' : spouse.value
+  return { raw, sp, en: withSpouse(guestNameFromLink(raw, 'en'), sp, 'en'), km: withSpouse(guestNameFromLink(raw, 'km'), sp, 'km') }
+}))
+// A row's name goes into the sample invitation in the phone, which comes into view
+function tryLink(raw: string) {
+  guest.value = raw
+  document.getElementById('try')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' })
+}
 // Shimmer only while switching: the first load can finish before the page is ready to hear about it
 const loading = ref(false)
 watch(previewUrl, () => (loading.value = true))
@@ -222,6 +236,42 @@ useHead(() => ({
             <p>{{ t(`home.features.${f.key}.text`) }}</p>
           </li>
         </ul>
+      </section>
+
+      <section id="links" class="block" aria-labelledby="links-title">
+        <h2 id="links-title" v-reveal>{{ t('home.linksTitle') }}</h2>
+        <p v-reveal="80" class="block-lead">{{ t('home.linksLead') }}</p>
+        <div v-reveal="100" class="links-bar">
+          <span id="links-spouse" class="links-bar-label">{{ t('home.linksSpouse') }}</span>
+          <div class="seg" role="radiogroup" aria-labelledby="links-spouse">
+            <button v-for="sp in SPOUSES" :key="sp" type="button" role="radio" :aria-checked="spouse === sp" @click="spouse = sp">
+              {{ t(`home.linksSpouses.${sp || 'none'}`) }}
+            </button>
+          </div>
+        </div>
+        <div v-reveal="120" class="links-card">
+          <table class="links">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('home.linksLink') }}</th>
+                <th scope="col">{{ t('common.english') }}</th>
+                <th scope="col" lang="km">{{ t('common.khmer') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="r in linkRows" :key="r.raw">
+                <th scope="row">
+                  <button type="button" class="link-try" :aria-label="t('home.linksTry', { name: previewLang === 'km' ? r.km : r.en })" @click="tryLink(r.raw)">
+                    <code><span class="q">?to=</span>{{ r.raw }}<span v-if="r.sp" class="q">&amp;with=</span><b v-if="r.sp">{{ r.sp }}</b></code>
+                    <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                  </button>
+                </th>
+                <td :data-label="t('common.english')">{{ r.en }}</td>
+                <td lang="km" :data-label="t('common.khmer')">{{ r.km }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section v-if="showPrices" id="prices" class="block" aria-labelledby="prices-title">
@@ -516,6 +566,47 @@ useHead(() => ({
 .faq details[open]::details-content { block-size: auto; transition-duration: 0.3s; }
 @media (prefers-reduced-motion: no-preference) { .faq details[open] p { animation: answer 0.4s var(--ease-out); } }
 @keyframes answer { from { opacity: 0; translate: 0 -6px; } }
+
+/* Personal links: what's typed in the link, then how the envelope writes it in each language */
+.links-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2) var(--space-3); margin: var(--space-5) auto 0; }
+.links-bar-label { font-size: 0.9rem; color: var(--c-muted); }
+.links-bar .seg button { padding: 0 var(--space-3); }
+.links-card { margin: var(--space-4) auto 0; max-width: 48rem; border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset, var(--shadow); overflow: hidden; }
+.links { width: 100%; border-collapse: collapse; }
+.links th, .links td { padding: var(--space-3) var(--space-4); text-align: left; vertical-align: middle; border-bottom: 1px solid var(--c-line-soft); }
+.links tbody tr:last-child > * { border-bottom: 0; }
+.links thead th { padding-block: var(--space-3); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-accent-ink); background: color-mix(in oklab, var(--c-secondary) 6%, transparent); border-bottom-color: var(--c-line); }
+.links thead th:lang(km) { letter-spacing: 0; text-transform: none; }
+.links tbody th { font-weight: 400; width: 1%; white-space: nowrap; }
+.links td { text-wrap: balance; }
+.links td:lang(km) { line-height: 1.7; }
+.link-try { display: inline-flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); margin-inline: calc(var(--space-3) * -1); border: 0; border-radius: 999px; background: none; font: inherit; color: var(--c-secondary); cursor: pointer; text-align: left; transition: background-color 0.2s, scale 0.15s; }
+.link-try code { font-size: 0.85em; font-variant-numeric: tabular-nums; }
+.link-try .q { opacity: 0.55; }
+.link-try b { font-weight: 700; }
+.link-try .arrow { width: 14px; height: 14px; flex: none; opacity: 0; translate: -4px 0; transition: opacity 0.2s, translate 0.2s var(--ease-out); }
+.link-try:active { scale: 0.97; }
+.link-try:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
+.link-try:focus-visible .arrow { opacity: 1; translate: 0 0; }
+@media (hover: hover) {
+  .links tbody tr { transition: background-color 0.2s; }
+  .links tbody tr:hover { background: color-mix(in oklab, var(--c-secondary) 5%, transparent); }
+  .links tbody tr:hover .link-try { background: color-mix(in oklab, var(--c-secondary) 10%, transparent); }
+  .links tbody tr:hover .arrow { opacity: 1; translate: 0 0; }
+}
+/* Phones: each guest becomes a small card — the link on top, then both languages labelled */
+@media (max-width: 640px) {
+  .links-card { background: none; box-shadow: none; border-radius: 0; overflow: visible; }
+  .links thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .links, .links tbody { display: grid; gap: var(--space-3); }
+  .links tr { display: grid; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-4); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset; }
+  .links th, .links td { display: block; padding: 0; border: 0; }
+  .links tbody th { width: auto; white-space: normal; }
+  .link-try { width: calc(100% + var(--space-3) * 2); justify-content: space-between; overflow-wrap: anywhere; }
+  .link-try .arrow { opacity: 1; translate: 0 0; }
+  .links td { display: grid; grid-template-columns: 4.5rem 1fr; align-items: baseline; gap: var(--space-2); }
+  .links td::before { content: attr(data-label); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-muted); }
+}
 
 /* Price table: base price on top, then each feature as included or + its price */
 .price-card { max-width: 34rem; margin: var(--space-6) auto 0; padding: var(--space-5); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset, var(--shadow); }
