@@ -87,6 +87,19 @@ The name is split at capital letters (`CheaOusa` → Chea Ousa), or at dashes (`
 
 Use `MrAndMrs`, not `Mr&Mrs`, because a `&` can break the link.
 
+If a guest's spouse is invited too, add `&with=wife` or `&with=husband` to the end of the link. When a guest in the guest list has a spouse set, the links in the guest list's CSV export already include it.
+
+```
+https://theab-online.netlify.app/ousa-kanha/?to=MrSokDara&with=wife
+```
+
+| `with=` | English | Khmer |
+|---|---|---|
+| `wife` | Mr. Sok Dara and wife | លោក សុខ ដារ៉ា និងភរិយា |
+| `husband` | Mrs. Sok Dara and husband | លោកស្រី សុខ ដារ៉ា និងស្វាមី |
+
+Don't add it to a couple's title like `MrAndMrs`, because that title already names both people.
+
 ## Wedding gift
 
 Add up to four KHQR images in step 6, **Replies and gifts**. The section stays hidden until you add one.
