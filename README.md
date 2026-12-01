@@ -97,6 +97,13 @@ https://theab-online.netlify.app/ousa-kanha/?to=MrSokDara&with=wife
 |---|---|---|
 | `wife` | Mr. Sok Dara and wife | លោក សុខ ដារ៉ា និងភរិយា |
 | `husband` | Mrs. Sok Dara and husband | លោកស្រី សុខ ដារ៉ា និងស្វាមី |
+| `MrsChanSophea` | Mr. Sok Dara & Mrs. Chan Sophea | លោក សុខ ដារ៉ា និងលោកស្រី Chan Sophea |
+
+To show both the husband's and the wife's names, put the spouse's name after `with=`, written the same way as the guest's name (titles work the same):
+
+```
+https://theab-online.netlify.app/ousa-kanha/?to=MrSokDara&with=MrsChanSophea
+```
 
 Don't add it to a couple's title like `MrAndMrs`, because that title already names both people.
 

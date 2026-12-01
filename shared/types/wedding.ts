@@ -2,8 +2,8 @@ export type Locale = 'km' | 'en'
 export type Localized = Record<Locale, string>
 
 export type GuestSide = 'bride' | 'groom' | 'both'
-// A guest invited with their wife or husband ('' = on their own)
-export type Spouse = '' | 'wife' | 'husband'
+// A guest invited with their wife or husband: 'wife', 'husband', the spouse's name ('MrsChanSophea'), or '' = on their own
+export type Spouse = string
 export type AdminRole = 'owner' | 'editor'
 export type Motif = 'lotus' | 'kbach' | 'none'
 export type WeddingStyle = 'classic' | 'floral' | 'ruby'

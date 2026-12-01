@@ -150,7 +150,7 @@ describe('guests', () => {
   test('creates a guest with validation', async () => {
     const bad = await call(`${api}/guests`, { method: 'POST', auth: true, body: { name: '', side: 'both', group: '', maxAttendees: 0 } })
     assert.equal(bad.status, 400)
-    const badSpouse = await call(`${api}/guests`, { method: 'POST', auth: true, body: { name: 'X', side: 'both', group: '', maxAttendees: 1, spouse: 'cousin' } })
+    const badSpouse = await call(`${api}/guests`, { method: 'POST', auth: true, body: { name: 'X', side: 'both', group: '', maxAttendees: 1, spouse: 'x'.repeat(121) } })
     assert.equal(badSpouse.status, 400)
     const res = await call(`${api}/guests`, { method: 'POST', auth: true, body: { name: 'Test Household', side: 'groom', group: 'Friends', maxAttendees: 2, spouse: 'wife' } })
     assert.equal(res.status, 200)

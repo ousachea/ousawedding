@@ -83,7 +83,7 @@ onMounted(() => {
 })
 onBeforeUnmount(() => stopTilt())
 
-// Personal links carry the guest's name (?to=…), and with=wife or with=husband when their spouse is invited
+// Personal links carry the guest's name (?to=…), and with=wife, with=husband or with=<spouse's name> when their spouse is invited
 // too. The page is the same static file for everyone, so they are read in the browser after it loads.
 // The envelope addresses the couple ("… and wife"); the RSVP form is filled with the guest's own name.
 // The name as typed in the link; shown with its title in the page's language ("Mr." / "លោក")

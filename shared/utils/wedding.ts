@@ -21,13 +21,20 @@ export const fontsHref = (families: readonly string[]) =>
 export function inviteLink(wedding: { slug: string }, guestName: string, siteUrl = '', locale: 'km' | 'en' = 'en', spouse: Spouse = '') {
   const prefix = locale === 'km' ? '/km' : ''
   // Trailing slash: the static host serves the page there directly, without a redirect first
-  return `${siteUrl.replace(/\/$/, '')}${prefix}/${wedding.slug}/?to=${encodeURIComponent(guestName)}${spouse ? `&with=${spouse}` : ''}`
+  return `${siteUrl.replace(/\/$/, '')}${prefix}/${wedding.slug}/?to=${encodeURIComponent(guestName)}${spouse ? `&with=${encodeURIComponent(spouse)}` : ''}`
 }
 
 const SPOUSE_WORDS = { en: { wife: 'and wife', husband: 'and husband' }, km: { wife: 'និងភរិយា', husband: 'និងស្វាមី' } }
-/** A guest's name as the envelope addresses them: "Sok Dara and wife", "សុខ ដារ៉ា និងភរិយា". */
-export const withSpouse = (name: string, spouse: Spouse | undefined, locale: 'km' | 'en') =>
-  spouse ? `${name} ${SPOUSE_WORDS[locale][spouse]}` : name
+/**
+ * A guest's name as the envelope addresses them: "Sok Dara and wife", "សុខ ដារ៉ា និងភរិយា", or with the
+ * spouse's own name (written like a link's name): "Mr. Sok Dara & Mrs. Chan Sophea", "លោក សុខ ដារ៉ា និងលោកស្រី ចាន់ សុភា".
+ */
+export function withSpouse(name: string, spouse: Spouse | undefined, locale: 'km' | 'en') {
+  if (!spouse) return name
+  if (spouse === 'wife' || spouse === 'husband') return `${name} ${SPOUSE_WORDS[locale][spouse]}`
+  const other = guestNameFromLink(spouse, locale)
+  return locale === 'km' ? `${name} និង${other}` : `${name} & ${other}`
+}
 /** The features on the home page, in order; each is in the base price or a priced add-on */
 export const HOME_FEATURES = ['envelope', 'languages', 'schedule', 'gallery', 'music', 'replies', 'gift'] as const
 export type HomeFeature = typeof HOME_FEATURES[number]
@@ -73,8 +80,8 @@ export function guestNameFromLink(raw: string, locale: 'km' | 'en' = 'en', withT
   if (!rest) return name
   return withTitle ? `${title[1][locale]} ${rest}` : rest
 }
-/** The spouse from a link's `with=` value; anything else means none. */
-export const parseSpouse = (v: unknown): Spouse => (v === 'wife' || v === 'husband' ? v : '')
+/** The spouse from a link's `with=` value: wife, husband or the spouse's name; none when missing. */
+export const parseSpouse = (v: unknown): Spouse => (typeof v === 'string' ? v.trim().slice(0, 120) : '')
 
 /**
  * What a shared link shows: the page title (browser tab, Google), the title chat apps show, and the description.

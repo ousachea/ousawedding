@@ -33,15 +33,18 @@ test('a spouse joins the name in the page language, on the letter and in link pr
   assert.equal(withSpouse('Sok Dara', 'wife', 'en'), 'Sok Dara and wife')
   assert.equal(withSpouse('Sok Dara', 'husband', 'km'), 'Sok Dara និងស្វាមី')
   assert.equal(withSpouse('Sok Dara', '', 'en'), 'Sok Dara')
+  assert.equal(withSpouse('Mr. Sok Dara', 'MrsChanSophea', 'en'), 'Mr. Sok Dara & Mrs. Chan Sophea')
+  assert.equal(withSpouse('លោក Sok Dara', 'MrsChanSophea', 'km'), 'លោក Sok Dara និងលោកស្រី Chan Sophea')
   assert.match(addGuestToTitles(page('km'), 'Chea Phalla', 'wife'), /<title>សូមគោរពជូន Chea Phalla និងភរិយា \| /)
   assert.match(addGuestToTitles(page('en'), 'Chea Phalla', 'husband'), /<title>Specially for Chea Phalla and husband \| /)
 })
 
-test('personal links carry the spouse, and only wife or husband is read back', () => {
+test('personal links carry the spouse: wife, husband or a name', () => {
   assert.equal(inviteLink({ slug: 'w' }, 'Sok Dara', 'https://x.app/', 'en', 'wife'), 'https://x.app/w/?to=Sok%20Dara&with=wife')
   assert.equal(inviteLink({ slug: 'w' }, 'Sok', 'https://x.app', 'km'), 'https://x.app/km/w/?to=Sok')
   assert.equal(parseSpouse('husband'), 'husband')
-  assert.equal(parseSpouse('<script>'), '')
+  assert.equal(parseSpouse(' MrsChanSophea '), 'MrsChanSophea')
+  assert.equal(inviteLink({ slug: 'w' }, 'MrSokDara', '', 'en', 'Mrs Chan & Co'), '/w/?to=MrSokDara&with=Mrs%20Chan%20%26%20Co')
   assert.equal(parseSpouse(['wife']), '')
 })
 
