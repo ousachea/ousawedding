@@ -53,6 +53,7 @@ export const weddingSchema = z.object({
     style: z.enum(['classic', 'floral', 'ruby', 'emerald', 'modern']).default('classic'),
     fontEn: z.enum(['', ...FONTS_EN]).default(''),
     fontKm: z.enum(['', ...FONTS_KM]).default(''),
+    variants: z.object({ envelope: z.enum(['', ...ELEMENT_VARIANTS.envelope]).default('') }).default({ envelope: '' }),
   }),
   defaultLocale: locale,
   // Replies go to a Google Form (or any form): the invitation links to it until the deadline

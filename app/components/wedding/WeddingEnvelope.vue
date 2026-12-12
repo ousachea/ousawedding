@@ -1,5 +1,6 @@
 <script setup lang="ts">
-defineProps<{ monogram: string, motif: Motif, guestName?: string }>()
+// variant: a design of its own on top of the style (ELEMENT_VARIANTS.envelope); '' = the style's own
+defineProps<{ monogram: string, motif: Motif, guestName?: string, variant?: EnvelopeVariant | '' }>()
 // `revealing` fires as the invitation starts to show, with how long until it is fully visible
 const emit = defineEmits<{ opened: [], revealing: [delayMs: number] }>()
 const { t } = useI18n()
@@ -59,7 +60,7 @@ onBeforeUnmount(() => { if (state.value !== 'gone') unlockScroll() })
   <div
     v-if="state !== 'gone'"
     class="envelope-overlay"
-    :class="state"
+    :class="[state, variant && `variant-${variant}`]"
     role="dialog"
     aria-modal="true"
     :aria-label="t('envelope.label')"
@@ -79,11 +80,22 @@ onBeforeUnmount(() => { if (state.value !== 'gone') unlockScroll() })
           <WeddingOrnament :motif="motif" kind="corner" class="corner-l" />
           <WeddingOrnament :motif="motif" kind="corner" class="corner-r" />
         </div>
+        <!-- Postage design: a stamp with the monogram, cancelled by a round postmark -->
+        <template v-if="variant === 'stamp'">
+          <span class="stamp" aria-hidden="true"><span>{{ monogram }}</span></span>
+          <svg class="postmark" viewBox="0 0 120 60" aria-hidden="true">
+            <circle cx="30" cy="30" r="24" fill="none" stroke="currentColor" stroke-width="2" />
+            <circle cx="30" cy="30" r="18" fill="none" stroke="currentColor" stroke-width="1" />
+            <path d="M58 18q8-5 16 0t16 0 16 0M58 30q8-5 16 0t16 0 16 0M58 42q8-5 16 0t16 0 16 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </template>
         <div class="flap">
           <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
             <path d="M3 2 L50 56 L97 2" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke" />
           </svg>
         </div>
+        <!-- Ribbon design: a band tied round the envelope, under the seal that holds it -->
+        <span v-if="variant === 'ribbon'" class="ribbon" aria-hidden="true" />
         <button ref="sealButton" type="button" class="seal" :aria-label="t('envelope.open')" @click="open">
           <span class="seal-mono">{{ monogram }}</span>
         </button>
@@ -335,6 +347,49 @@ onBeforeUnmount(() => { if (state.value !== 'gone') unlockScroll() })
   .letter-guest { font-size: 2.1rem; }
   .for-guest { font-size: 1.5rem; }
 }
+
+/* Designs of their own, on top of any style and in its colours (after the styles, so they win) */
+
+/* Wax seal: a deep, uneven blob of sealing-wax red (leaning to the style's main colour, so it belongs, but
+   red enough to stand out on any envelope), the monogram pressed in; it cracks and falls away */
+.variant-wax .seal {
+  --wax: color-mix(in oklab, var(--c-secondary) 30%, #9b1b24);
+  border-radius: 47% 53% 44% 56% / 55% 45% 55% 45%;
+  background: radial-gradient(circle at 38% 32%, color-mix(in oklab, var(--wax) 60%, #fff), var(--wax) 45%, color-mix(in oklab, var(--wax) 60%, #000));
+  box-shadow: inset 0 0 0 6px color-mix(in oklab, var(--wax) 75%, #000), inset 0 0 0 8px color-mix(in oklab, var(--wax) 75%, #fff), 0 6px 14px -4px rgb(0 0 0 / 0.5);
+}
+.variant-wax .seal::after { display: none; }
+.variant-wax .seal-mono { color: color-mix(in oklab, var(--wax) 30%, #fff); text-shadow: 0 -1px 0 rgb(0 0 0 / 0.35); }
+.variant-wax.opening .seal { animation: wax-crack 0.6s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+@keyframes wax-crack {
+  30% { transform: rotate(-6deg) scale(1.04); opacity: 1; }
+  100% { transform: translateY(60%) rotate(14deg) scale(0.85); opacity: 0; }
+}
+
+/* Ribbon: a gold band round the middle; it slips off as the envelope opens */
+.ribbon {
+  position: absolute; z-index: 5; inset: 0;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 9px), var(--c-gold) calc(50% - 9px) calc(50% + 9px), transparent calc(50% + 9px)),
+    linear-gradient(transparent calc(60% - 9px), var(--c-gold) calc(60% - 9px) calc(60% + 9px), transparent calc(60% + 9px));
+  box-shadow: 0 2px 6px -3px rgb(0 0 0 / 0.4);
+  pointer-events: none; transition: opacity 0.3s, transform 0.4s var(--ease-out);
+}
+.opening .ribbon { opacity: 0; transform: translateY(12%); }
+
+/* Postage: a perforated stamp with the monogram, and a postmark over its edge; corners make way */
+.variant-stamp :is(.corner-l, .corner-r) { display: none; }
+.stamp {
+  position: absolute; z-index: 3; right: 6%; bottom: 9%; width: 18%; aspect-ratio: 4 / 5;
+  display: grid; place-items: center; padding: 5px;
+  /* The dotted outline over the paper's edge reads as perforations */
+  /* Paper white even where the style's surface is see-through (Ruby) */
+  --paper-white: color-mix(in oklab, var(--c-surface) 35%, #fff);
+  background: var(--paper-white); outline: 3px dotted var(--paper-white); outline-offset: 1px;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+}
+.stamp span { display: grid; place-items: center; width: 100%; height: 100%; border: 1px solid var(--c-gold); color: var(--c-secondary); font-family: var(--font-serif); font-size: clamp(0.6rem, calc(var(--w) * 0.03), 0.95rem); text-align: center; background: color-mix(in oklab, var(--c-gold) 14%, var(--paper-white)); }
+.postmark { position: absolute; z-index: 3; right: 14%; bottom: 20%; width: 26%; color: color-mix(in oklab, var(--c-surface) 75%, transparent); rotate: -12deg; pointer-events: none; }
 
 .actions { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); }
 .skip { font-size: 0.85rem; color: var(--c-muted); }

@@ -6,6 +6,7 @@ export type GuestSide = 'bride' | 'groom' | 'both'
 export type Spouse = string
 export type AdminRole = 'owner' | 'editor'
 export type Motif = 'lotus' | 'kbach' | 'none'
+export type EnvelopeVariant = 'wax' | 'ribbon' | 'stamp'
 export type WeddingStyle = 'classic' | 'floral' | 'ruby' | 'emerald' | 'modern'
 export type TextBlock = 'story' | 'thanks' | 'apology'
 export type EventIcon = 'calendar' | 'rings' | 'lotus' | 'incense' | 'knot' | 'scissors' | 'gift' | 'food' | 'guests' | 'music' | 'heart' | 'camera' | 'dress' | 'clock'
@@ -23,6 +24,8 @@ export interface ThemeConfig {
   // Display fonts for each language (one of FONTS_EN / FONTS_KM); missing or '' = the default
   fontEn?: string
   fontKm?: string
+  // A design per part of the invitation (one of ELEMENT_VARIANTS); missing or '' = the style's own
+  variants?: { envelope?: EnvelopeVariant | '' }
 }
 
 export interface GiftQr {

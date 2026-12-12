@@ -616,7 +616,10 @@
       "coloursHint": "Tap a colour to change it. The preview shows the result before you save.",
       "fonts": "Fonts",
       "sampleInvite": "You are invited",
-      "sampleText": "Join us to celebrate our wedding day."
+      "sampleText": "Join us to celebrate our wedding day.",
+      "envelope": "Envelope design",
+      "envelopeHint": "Works with any style, in its colours.",
+      "seeDesigns": "See every design"
     },
     "location": {
       "title": "Location",
@@ -628,6 +631,138 @@
       "empty": "Add a venue, address or map link to show the map on the invitation.",
       "fill": "Fill in",
       "filled": "Filled in from the link: check the names, then save"
+    },
+    "elements": {
+      "nav": "Elements",
+      "title": "Invitation elements",
+      "hint": "Every part that makes up a full invitation: what guests see, what you need from the couple, and which step sets it. Each preview shows the part on the sample invitation.",
+      "needs": "What you need from the couple",
+      "setIn": "Set in step {n}: {step}",
+      "open": "Open the sample",
+      "items": {
+        "envelope": {
+          "title": "Envelope",
+          "text": "The first thing guests see: a sealed envelope with the couple's monogram, addressed to the guest by name and title. It opens with a tap.",
+          "needs": "The monogram (initials). Each guest's name comes from their personal link."
+        },
+        "cover": {
+          "title": "Cover",
+          "text": "The couple's names, their parents, the date and the cover photo, at the top of the invitation.",
+          "needs": "Both names in Khmer and English, the parents' names, a cover photo."
+        },
+        "countdown": {
+          "title": "Countdown",
+          "text": "Days, hours and minutes to the wedding, with a button to add every ceremony to the guest's calendar.",
+          "needs": "The wedding date, time and time zone."
+        },
+        "location": {
+          "title": "Map",
+          "text": "Where the wedding is, with a map and a button that opens directions.",
+          "needs": "The venue name and a Google Maps link."
+        },
+        "schedule": {
+          "title": "Schedule",
+          "text": "Each ceremony with its time, place and icon, in order through the day.",
+          "needs": "Every ceremony with its time and place, and the dress code."
+        },
+        "words": {
+          "title": "Story & words",
+          "text": "The couple's story, a thank-you note and an apology note for anything missed, in the order the couple chooses.",
+          "needs": "The invitation message and any of the three texts, in Khmer and English."
+        },
+        "gallery": {
+          "title": "Photos",
+          "text": "The pre-wedding photos in a gallery guests can swipe through.",
+          "needs": "Pre-wedding photos."
+        },
+        "rsvp": {
+          "title": "RSVP",
+          "text": "Guests say whether they can come and how many will come; each reply reaches the couple on Telegram.",
+          "needs": "A reply deadline and the couple's Telegram."
+        },
+        "gift": {
+          "title": "Gifts",
+          "text": "The couple's KHQR codes, so guests can send a gift from any banking app.",
+          "needs": "A KHQR image for each account, with the holder's name and bank."
+        },
+        "music": {
+          "title": "Music",
+          "text": "A song that starts when the envelope opens; guests can pause it.",
+          "needs": "An MP3 or M4A file."
+        },
+        "design": {
+          "title": "Design",
+          "text": "The style, colours, fonts and ornament of the whole invitation.",
+          "needs": "The style they like (they can try mixes on the public builder page)."
+        }
+      },
+      "missing": "The sample invitation has no {name} filled in, so the phone can't show it. Add one to a sample couple to see it here.",
+      "opts": {
+        "title": "All the options",
+        "opening": "Opening, one for each style",
+        "titles": "Guest titles",
+        "with": "Invited with",
+        "languages": "Languages",
+        "layout": "Layout, one for each style",
+        "shows": "What it shows",
+        "parents": "Both sets of parents",
+        "units": "Days, hours and minutes to go",
+        "calendarAll": "Every ceremony added to the guest's calendar",
+        "timezone": "In the wedding's own time zone",
+        "directions": "Directions button",
+        "icons": "Ceremony icons",
+        "perEvent": "Each ceremony has",
+        "texts": "Texts",
+        "order": "Order",
+        "anyOrder": "Any order the couple chooses",
+        "howMany": "How many",
+        "anyNumber": "As many as they like",
+        "perPhoto": "Each photo has",
+        "answers": "Guests answer",
+        "people": "1 to {n} people per reply",
+        "settings": "Settings",
+        "alerts": "Replies go to",
+        "alertCouple": "The couple's Telegram",
+        "alertOwner": "Your Telegram",
+        "perCode": "Each code has",
+        "qr": "KHQR image",
+        "source": "Music from",
+        "upload": "An uploaded MP3 or M4A file",
+        "link": "A link to a music file",
+        "playback": "Playback",
+        "playOpen": "Starts when the envelope opens",
+        "pause": "Guests can pause it",
+        "palettes": "Colour palettes",
+        "slots": "Colours you can change",
+        "custom": "Or any colour"
+      },
+      "preview": "Preview",
+      "all": "All elements",
+      "notInSample": "Not in the sample yet",
+      "variants": {
+        "envelope": {
+          "own": {
+            "title": "The style's own",
+            "text": "The envelope that comes with the style, opening its own way."
+          },
+          "wax": {
+            "title": "Wax seal",
+            "text": "A deep red wax seal with the monogram pressed in; it cracks open."
+          },
+          "ribbon": {
+            "title": "Ribbon",
+            "text": "A gold ribbon tied round the envelope; it slips off as it opens."
+          },
+          "stamp": {
+            "title": "Postage",
+            "text": "A stamp with the monogram and a postmark, like a letter in the post."
+          }
+        }
+      },
+      "designs": "Designs",
+      "prev": "Previous design",
+      "next": "Next design",
+      "slide": "Design {n} of {total}"
     }
   },
   "gift": {
@@ -852,5 +987,19 @@
     "choose": "Choose this style",
     "open": "Open full screen",
     "newTab": "(opens in a new tab)"
+  },
+  "builder": {
+    "nav": "Design yours",
+    "title": "Design your invitation",
+    "lead": "Mix any style with the colours, fonts and ornament you like. The phone shows the result as you go.",
+    "style": "Style",
+    "colors": "Colours",
+    "fontEn": "English font",
+    "fontKm": "Khmer font",
+    "motif": "Ornament",
+    "ask": "Ask about this design",
+    "open": "Open full screen",
+    "reset": "Start again",
+    "summary": "My design: {style} style, {colors} colours, {fontEn} / {fontKm} fonts, {motif} ornament"
   }
 }

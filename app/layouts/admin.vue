@@ -12,8 +12,9 @@ const { steps, index: stepIndex, step } = useAdminSteps()
 const path = computed(() => route.path.replace(/\/$/, ''))
 const isHome = computed(() => path.value === localePath('/admin'))
 const isBusiness = computed(() => path.value === localePath('/admin/business'))
+const isElements = computed(() => path.value === localePath('/admin/elements'))
 const isOverview = computed(() => path.value === localePath('/admin/overview'))
-const inCouple = computed(() => !isHome.value && !isBusiness.value)
+const inCouple = computed(() => !isHome.value && !isBusiness.value && !isElements.value)
 
 // Each couple's pages have their own address (?couple=<their address>), to bookmark, share or open side by
 // side: the address picks the couple. A page opened without one gets the current couple's filled in.
@@ -63,8 +64,9 @@ useHead({ title: () => t('admin.title'), meta: [{ name: 'robots', content: 'noin
     <header class="bar">
       <NuxtLink :to="localePath('/admin')" class="brand">{{ t('admin.title') }}</NuxtLink>
       <nav class="bar-nav">
-        <NuxtLink :to="localePath('/admin')" class="bar-link" :class="{ active: !isBusiness }">{{ t('admin.nav.couples') }}</NuxtLink>
+        <NuxtLink :to="localePath('/admin')" class="bar-link" :class="{ active: !isBusiness && !isElements }">{{ t('admin.nav.couples') }}</NuxtLink>
         <NuxtLink :to="localePath('/admin/business')" class="bar-link" :class="{ active: isBusiness }">{{ t('admin.business.title') }}</NuxtLink>
+        <NuxtLink :to="localePath('/admin/elements')" class="bar-link" :class="{ active: isElements }">{{ t('admin.elements.nav') }}</NuxtLink>
       </nav>
       <button type="button" class="btn btn-ghost btn-sm" :title="me?.email" @click="logout">{{ t('admin.nav.logout') }}</button>
     </header>

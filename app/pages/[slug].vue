@@ -104,6 +104,19 @@ onMounted(() => {
       const monogram = `${[...names.en.partner1][0]} & ${[...names.en.partner2][0]}`.toUpperCase()
       data.value = { ...data.value!, wedding: { ...wd, names, monogram } }
     }
+    // The builder's picks (?colors=ruby&fontEn=Cinzel&fontKm=Moul&motif=kbach) and the admin's previews of a design (?envelope=wax); anything not in the lists is ignored
+    const pick = <T extends string>(v: unknown, list: readonly T[]) => (list as readonly unknown[]).includes(v) ? v as T : undefined
+    const colors = pick(route.query.colors, INVITE_STYLES.map(s => s.key))
+    const fontEn = pick(route.query.fontEn, FONTS_EN)
+    const fontKm = pick(route.query.fontKm, FONTS_KM)
+    const motif = pick(route.query.motif, ['lotus', 'kbach', 'none'] as const)
+    const envelope = pick(route.query.envelope, ELEMENT_VARIANTS.envelope)
+    if (colors || fontEn || fontKm || motif || envelope) {
+      const wd = data.value!.wedding
+      const palette = colors && { ...STYLE_THEMES[colors], style: wd.theme.style, motif: wd.theme.motif, headingFont: wd.theme.headingFont }
+      const theme = { ...wd.theme, ...palette, ...(fontEn && { fontEn }), ...(fontKm && { fontKm }), ...(motif && { motif }), ...(envelope && { variants: { ...wd.theme.variants, envelope } }) }
+      data.value = { ...data.value!, wedding: { ...wd, theme } }
+    }
   }
   const to = route.query.to
   if (typeof to === 'string') linkName.value = to
@@ -248,6 +261,7 @@ useSeoMeta({
     <WeddingEnvelope
       :monogram="w.monogram"
       :motif="w.theme.motif"
+      :variant="w.theme.variants?.envelope"
       :guest-name="addressedTo"
       @revealing="introDelay = $event; startMusic()"
     />

@@ -42,7 +42,7 @@ const previewUrl = computed(() => {
   return `${previewLang.value === 'km' ? '/km' : ''}/demo-${style.value}/${q.size ? `?${q}` : ''}`
 })
 // Personal-link builder: a title, the name, then who they come with; written out by the same code the invitation uses
-const TITLE_KEYS = ['Mr', 'Mrs', 'MrAndMrs', 'Ms', 'Miss', 'Dr', 'HE', 'HEAndLokChumteav', 'LokChumteav', 'Oknha', 'OknhaAndLokChumteav', 'Samdech', 'LokKru', 'NeakKru', ''] as const
+const TITLE_KEYS = GUEST_TITLES
 const titleLabel = (k: string) => k ? guestNameFromLink(`${k}SokDara`, loc.value).replace(/\s*Sok Dara$/, '') : t('home.linksNoTitle')
 // "name": with= carries the spouse's own name, so the envelope names both
 const SPOUSES = ['', 'wife', 'husband', 'name'] as const
@@ -167,6 +167,8 @@ const localePath = useLocalePath()
 onMounted(() => {
   const st = styles.find(x => x.key === route.query.style)
   if (st) { form.style = st.key; style.value = st.key }
+  // From the builder's "Ask about this design": the picks in words
+  if (typeof route.query.design === 'string') form.message = route.query.design.slice(0, 2000)
 })
 const sendState = ref<'idle' | 'sending' | 'sent' | 'failed'>('idle')
 async function sendForm() {
@@ -216,6 +218,7 @@ useHead(() => ({
       <span class="brand">{{ name }}</span>
       <nav class="top-nav">
         <NuxtLink :to="localePath('/templates')" class="top-link">{{ t('templates.nav') }}</NuxtLink>
+        <NuxtLink :to="localePath('/builder')" class="top-link">{{ t('builder.nav') }}</NuxtLink>
         <WeddingLanguageSwitcher />
       </nav>
     </header>
@@ -258,7 +261,7 @@ useHead(() => ({
               </button>
             </div>
             <p class="style-text">{{ t(`home.styles.${style}.text`) }}</p>
-            <NuxtLink :to="localePath('/templates')" class="all-styles">{{ t('templates.seeAll') }} →</NuxtLink>
+            <p class="all-styles"><NuxtLink :to="localePath('/templates')">{{ t('templates.seeAll') }} →</NuxtLink> · <NuxtLink :to="localePath('/builder')">{{ t('builder.nav') }} →</NuxtLink></p>
             <fieldset class="field couple">
               <legend class="label">{{ t('home.tryCouple') }}</legend>
               <div class="couple-row">
@@ -564,6 +567,7 @@ useHead(() => ({
 @media (min-width: 860px) {
   .hero { grid-template-columns: 1.2fr 1fr; align-items: start; }
   .hero-text { position: sticky; top: 7rem; padding-top: var(--space-7); }
+  .phone-stage { --phone-w: 20rem; }
 }
 .hero h1 { margin-block: 0 var(--space-4); font-family: var(--font-serif); font-weight: 600; font-size: clamp(2.3rem, 6vw, 3.6rem); line-height: 1.08; color: var(--c-tertiary); text-wrap: balance; }
 .hero h1:lang(km) { line-height: 1.5; font-size: clamp(1.8rem, 5vw, 2.6rem); }
@@ -574,7 +578,9 @@ useHead(() => ({
 .try { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); }
 
 .controls { width: min(100%, 22rem); display: flex; flex-direction: column; gap: var(--space-4); }
-.style-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+/* Five styles: three, then two centred under them */
+.style-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
+.style-card { flex: 0 0 calc((100% - 2 * var(--space-2)) / 3); }
 .style-card {
   position: relative; display: grid; gap: var(--space-2); padding: var(--space-2) var(--space-2) var(--space-3);
   border: 0; border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: 0 0 0 1px var(--c-line-soft) inset;
@@ -597,8 +603,9 @@ useHead(() => ({
 .top-nav { display: flex; align-items: center; gap: var(--space-3); }
 .top-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-2); color: var(--c-text); font-weight: 500; text-decoration: none; }
 @media (hover: hover) { .top-link:hover { color: var(--c-secondary); } }
-.all-styles { align-self: center; margin-top: calc(var(--space-2) * -1); color: var(--c-secondary); font-size: 0.95rem; font-weight: 600; text-decoration: none; }
-@media (hover: hover) { .all-styles:hover { text-decoration: underline; } }
+.all-styles { align-self: center; margin: calc(var(--space-2) * -1) 0 0; color: var(--c-muted); font-size: 0.95rem; font-weight: 600; }
+.all-styles a { color: var(--c-secondary); text-decoration: none; }
+@media (hover: hover) { .all-styles a:hover { text-decoration: underline; } }
 .style-text { text-align: center; color: var(--c-muted); font-size: 0.95rem; min-height: 3em; text-wrap: pretty; }
 .controls .field label { font-weight: 500; }
 .row { display: flex; justify-content: center; }
@@ -609,6 +616,8 @@ useHead(() => ({
 .block { padding-block: var(--space-7); }
 .block h2 { font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--c-tertiary); text-align: center; text-wrap: balance; }
 .block h2:lang(km) { line-height: 1.6; }
+/* The hero's gold flourish, under every section heading */
+.block h2::after { content: ''; display: block; width: 6rem; height: 0.7rem; margin: var(--space-2) auto 0; background: var(--c-gold); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 16'%3E%3Cpath d='M2 9c30-8 52-8 78 0s48 8 70 0 44-8 68-1' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .block-lead { text-align: center; color: var(--c-muted); margin: var(--space-2) auto 0; max-width: 36rem; }
 .block h3 { text-wrap: balance; font-size: 1.15rem; color: var(--c-secondary); margin-block: var(--space-3) var(--space-1); }
 

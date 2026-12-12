@@ -1,4 +1,4 @@
-import type { Spouse } from '../types/wedding.ts'
+import type { EnvelopeVariant, Spouse, ThemeConfig, WeddingStyle } from '../types/wedding.ts'
 
 /** The most people one reply can bring, the guest included */
 export const MAX_GUESTS = 4
@@ -49,9 +49,24 @@ export const INVITE_STYLES = [
   { key: 'emerald', dot: '#0E5A43', bar: '#F4F0E6', ink: '#1E2B26' },
   { key: 'modern', dot: '#1E1E1E', bar: '#F8F7F4', ink: '#2B2B2B' },
 ] as const
+export const DEFAULT_THEME: ThemeConfig = { background: '#F5F0F6', accent: '#C9A24A', secondary: '#5B2A86', tertiary: '#2D1640', text: '#2A1F33', headingFont: 'serif', motif: 'lotus', style: 'classic' }
+/** Each style's own colours (the admin applies them on choosing a style; the builder mixes them with any style) */
+export const STYLE_THEMES: Record<WeddingStyle, ThemeConfig> = {
+  classic: DEFAULT_THEME,
+  floral: { background: '#F7F5F2', accent: '#9F86C9', secondary: '#7D5BAA', tertiary: '#5A4675', text: '#3A3242', headingFont: 'serif', motif: 'none', style: 'floral' },
+  ruby: { background: '#8B0F1A', accent: '#C8364A', secondary: '#8B0F1A', tertiary: '#8B0F1A', text: '#2E1A1C', headingFont: 'serif', motif: 'none', style: 'ruby' },
+  emerald: { background: '#F4F0E6', accent: '#C2A14D', secondary: '#0E5A43', tertiary: '#083B2C', text: '#1E2B26', headingFont: 'serif', motif: 'kbach', style: 'emerald' },
+  modern: { background: '#F8F7F4', accent: '#A88B5E', secondary: '#1E1E1E', tertiary: '#111111', text: '#2B2B2B', headingFont: 'sans', motif: 'none', style: 'modern' },
+}
+/** Designs a part of the invitation can have besides its style's own; the admin's Elements page slides through them */
+export const ELEMENT_VARIANTS = { envelope: ['wax', 'ribbon', 'stamp'] } as const satisfies { envelope: readonly EnvelopeVariant[] }
+
 /** The features on the home page, in order; each is in the base price or a priced add-on */
 export const HOME_FEATURES = ['envelope', 'languages', 'schedule', 'gallery', 'music', 'replies', 'gift'] as const
 export type HomeFeature = typeof HOME_FEATURES[number]
+
+/** The titles a personal link can start with, as a link writes them ('' = no title) */
+export const GUEST_TITLES = ['Mr', 'Mrs', 'MrAndMrs', 'Ms', 'Miss', 'Dr', 'HE', 'HEAndLokChumteav', 'LokChumteav', 'Oknha', 'OknhaAndLokChumteav', 'Samdech', 'LokKru', 'NeakKru', ''] as const
 
 // Titles a link can start with ("MrCheaOusa"), written out per language. Couples' titles come first,
 // so "HE" doesn't claim the start of "HE and Lok Chumteav".
