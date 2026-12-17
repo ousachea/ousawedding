@@ -3,7 +3,7 @@
 const props = defineProps<{ part: 'couple' | 'words' | 'replies' | 'share' }>()
 const { t, locale } = useI18n()
 const { continueIf } = useAdminSteps()
-const { base, wedding, loadWedding, loadList } = useCurrentWedding()
+const { base, id, wedding, loadWedding, loadList } = useCurrentWedding()
 const api = useAdminApi()
 const { push } = useToasts()
 const config = useRuntimeConfig().public
@@ -131,16 +131,48 @@ async function cropQr(file: File): Promise<Blob | null> {
 const chats = ref<Array<{ id: string, name: string }> | null>(null)
 const bot = ref('')
 const finding = ref(false)
+// Kept by the button too: a toast is easy to miss, and the reason (e.g. no bot token) is the next step
+const findError = ref('')
 async function findChats() {
   finding.value = true
+  findError.value = ''
   try {
-    const res = await api<{ bot: string, chats: Array<{ id: string, name: string }> }>('/api/admin/telegram-chats')
+    const res = await api<{ bot: string, chats: Array<{ id: string, name: string }> }>('/api/admin/telegram-chats', { query: { wedding: id.value } })
     bot.value = res.bot
     chats.value = res.chats
+  } catch (e) {
+    findError.value = errorMessage(e, t('common.error'))
+  } finally {
+    finding.value = false
+  }
+}
+
+// The couple's own bot (optional): saved on its own, straight away, not with the form. The token never comes back.
+const ownBot = ref<string | null>(null)
+const sharedBot = ref<string | null>(null)
+// The bot the couple's alerts come from, for the links to it
+const alertBot = computed(() => ownBot.value || sharedBot.value || bot.value || null)
+const botToken = ref('')
+const botBusy = ref(false)
+watch(id, async (wid) => {
+  ownBot.value = null
+  if (props.part !== 'replies' || !wid) return
+  const res = await api<{ username: string | null, shared: string | null }>(`${base.value}/bot`).catch(() => null)
+  ownBot.value = res?.username ?? null
+  sharedBot.value = res?.shared ?? null
+}, { immediate: true })
+async function saveBot(token: string | null) {
+  botBusy.value = true
+  try {
+    if (token) ownBot.value = (await api<{ username: string }>(`${base.value}/bot`, { method: 'PUT', body: { token } })).username
+    else { await api(`${base.value}/bot`, { method: 'DELETE' }); ownBot.value = null }
+    botToken.value = ''
+    chats.value = null
+    push(t('common.saved'))
   } catch {
     // the error toast is shown by api()
   } finally {
-    finding.value = false
+    botBusy.value = false
   }
 }
 
@@ -374,6 +406,40 @@ async function copyLink() {
             <h2>{{ t('admin.telegram.title') }}</h2>
             <p class="hint">{{ t('admin.telegram.hint') }}</p>
           </header>
+          <!-- Open until the couple's chat is set: that's when the steps are needed -->
+          <details class="fold" :open="!draft.telegramChatId">
+            <summary>{{ t('admin.telegram.guide') }}</summary>
+            <p class="guide-head">{{ t('admin.telegram.guideBot') }}</p>
+            <ol class="guide">
+              <li v-for="n in 3" :key="n">
+                {{ t(`admin.telegram.guide${n}`) }}
+                <a v-if="n === 1" href="https://t.me/BotFather" target="_blank" rel="noopener" class="guide-link">{{ t('admin.telegram.openBotFather') }}</a>
+              </li>
+            </ol>
+            <p class="guide-head">{{ t('admin.telegram.guideGroup') }}</p>
+            <ol class="guide" start="4">
+              <li v-for="n in [4, 5, 6, 7]" :key="n">
+                {{ t(`admin.telegram.guide${n}`) }}
+                <!-- startgroup: Telegram asks which group to add the bot to -->
+                <a v-if="n === 5 && alertBot" :href="`https://t.me/${alertBot}?startgroup=true`" target="_blank" rel="noopener" class="guide-link">{{ t('admin.telegram.addToGroup', { bot: alertBot }) }}</a>
+              </li>
+            </ol>
+            <p class="hint">{{ t('admin.telegram.guideTip') }}</p>
+          </details>
+          <div class="field">
+            <label for="s-bot">{{ t('admin.telegram.ownBot') }}</label>
+            <p v-if="ownBot" class="chat-row">
+              <span class="own-bot">{{ t('admin.telegram.usingBot', { bot: `@${ownBot}` }) }} <a :href="`https://t.me/${ownBot}`" target="_blank" rel="noopener" class="guide-link">{{ t('admin.telegram.openBot') }}</a></span>
+              <button type="button" class="btn btn-ghost btn-sm" :disabled="botBusy" @click="saveBot(null)">{{ t('admin.telegram.removeBot') }}</button>
+            </p>
+            <template v-else>
+              <div class="chat-row">
+                <input id="s-bot" v-model="botToken" @keydown.enter.prevent="botToken.trim() && saveBot(botToken)" type="password" autocomplete="off" spellcheck="false" maxlength="70" :placeholder="t('admin.telegram.sharedBot')" class="tabular" aria-describedby="s-bot-hint">
+                <button type="button" class="btn btn-outline" :disabled="botBusy || !botToken.trim()" @click="saveBot(botToken)">{{ botBusy ? t('common.loading') : t('admin.telegram.saveBot') }}</button>
+              </div>
+              <p id="s-bot-hint" class="hint">{{ t('admin.telegram.botHint') }}</p>
+            </template>
+          </div>
           <p class="status" :class="{ on: draft.telegramChatId }">
             <span class="dot" aria-hidden="true" />{{ draft.telegramChatId ? t('admin.telegram.toCouple') : t('admin.telegram.toOwner') }}
           </p>
@@ -384,6 +450,7 @@ async function copyLink() {
               <button type="button" class="btn btn-outline" :disabled="finding" @click="findChats">{{ finding ? t('common.loading') : t('admin.telegram.find') }}</button>
             </div>
           </div>
+          <p v-if="findError" class="error small" role="alert">{{ findError }}</p>
           <template v-if="chats">
             <p class="hint">{{ t('admin.telegram.steps', { bot: `@${bot}` }) }}</p>
             <p v-if="!chats.length" class="muted small">{{ t('admin.telegram.none') }}</p>
@@ -554,6 +621,12 @@ git push</pre>
 .chat-row input { flex: 1; min-width: 0; }
 /* Fixed width, so the box beside it doesn't jump while the label reads "Loading…" */
 .chat-row .btn { min-width: 7.5rem; }
+.own-bot { flex: 1; align-self: center; }
+.guide-head { font-weight: 500; }
+.error { color: var(--c-danger); }
+.guide-link { white-space: nowrap; font-weight: 500; }
+.guide-link::after { content: ' ↗'; }
+.guide { margin: var(--space-2) 0 var(--space-4); padding-left: 1.4rem; display: grid; gap: var(--space-2); line-height: 1.5; }
 .chats { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .chat-pick { width: 100%; justify-content: space-between; gap: var(--space-3); border: 1px solid var(--c-line-soft); }
 .chat-pick.on { border-color: var(--c-secondary); background: color-mix(in oklab, var(--c-secondary) 8%, transparent); }

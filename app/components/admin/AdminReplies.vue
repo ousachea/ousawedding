@@ -11,11 +11,12 @@ const { confirm } = useConfirm()
 
 const replies = ref<Row[]>([])
 const live = ref<'ok' | 'off' | 'failed'>('ok')
+const opened = ref(0)
 const loading = ref(true)
 async function load() {
   loading.value = true
   try {
-    ;({ replies: replies.value, live: live.value } = await api<{ replies: Row[], live: typeof live.value }>(`${base.value}/replies`))
+    ;({ replies: replies.value, live: live.value, opened: opened.value } = await api<{ replies: Row[], live: typeof live.value, opened: number }>(`${base.value}/replies`))
   } catch {
     // the error toast is shown by api()
   } finally {
@@ -72,6 +73,7 @@ function download() {
       <AdminStatCard :label="t('admin.replies.coming')" :value="totals.coming" :hint="t('admin.replies.guestsInAll', { n: totals.guests }, totals.guests)" class="yes" />
       <AdminStatCard :label="t('admin.replies.notComing')" :value="totals.notComing" class="no" />
       <AdminStatCard :label="t('admin.replies.total')" :value="replies.length" />
+      <AdminStatCard :label="t('admin.replies.opened')" :value="opened" :hint="t('admin.replies.openedHint')" />
     </div>
 
     <template v-if="replies.length">
@@ -112,8 +114,8 @@ function download() {
 <style scoped>
 .replies-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
 .note { padding: var(--space-3) var(--space-4); border-radius: var(--radius-sm); background: color-mix(in oklab, var(--c-accent) 12%, var(--c-surface)); font-size: 0.9rem; }
-.stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 480px) { .stats { grid-template-columns: 1fr 1fr; } .stats > :last-child { grid-column: 1 / -1; } }
+.stats { display: grid; gap: var(--space-3); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 720px) { .stats { grid-template-columns: 1fr 1fr; } }
 .stats .yes :deep(.value) { color: var(--c-success); }
 .stats .no :deep(.value) { color: var(--c-danger); }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }

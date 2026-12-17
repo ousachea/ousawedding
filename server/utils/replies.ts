@@ -20,6 +20,7 @@ export function localOpened(): OpenedStore {
       await useDb().set('opened', replyKey(slug, name), { slug, name, at })
       return (await useDb().where('opened', 'slug', slug)).length
     },
+    list: async slug => (await useDb().where<{ name: string }>('opened', 'slug', slug)).map(o => replyKey(slug, o.name)),
   }
 }
 
@@ -31,10 +32,13 @@ export function liveReplies() {
   const key = process.env.REPLIES_KEY
   const site = (useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
   if (!key || !/^https:\/\//.test(site)) return null
-  const call = (query: Record<string, string>, method: 'GET' | 'DELETE' = 'GET') =>
-    $fetch<Reply[]>(`${site}/api/replies`, { method, query, headers: { authorization: `Bearer ${key}` }, timeout: 15_000 })
+  const call = <T = Reply[]>(query: Record<string, string>, method: 'GET' | 'DELETE' = 'GET') =>
+    $fetch<T>(`${site}/api/replies`, { method, query, headers: { authorization: `Bearer ${key}` }, timeout: 15_000 })
   return {
     list: (slug: string) => call({ slug }),
     remove: (slug: string, name: string) => call({ slug, name }, 'DELETE'),
+    opened: (slug: string) => call<string[]>({ slug, opened: '1' }),
+    /** Saves the couple's own bot token on the live site, or removes it (null) */
+    bot: (slug: string, token: string | null) => $fetch(`${site}/api/bot`, { method: token ? 'PUT' : 'DELETE', query: { slug }, body: token ? { token } : undefined, headers: { authorization: `Bearer ${key}` }, timeout: 15_000 }),
   }
 }

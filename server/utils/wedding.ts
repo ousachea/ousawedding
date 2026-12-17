@@ -5,6 +5,17 @@ export async function findWeddingBySlug(slug: string): Promise<Wedding | null> {
   return wedding ?? null
 }
 
+/** A couple's own Telegram bot, saved in the admin; kept in .data/local/, never in the repository */
+export interface CoupleBot { token: string, username: string }
+export const coupleBot = (weddingId: string) => useDb().get<CoupleBot>('bots', weddingId)
+
+/** The wedding an alert from the dev server belongs to, with the couple's own bot if they have one */
+export async function alertWedding(slug: unknown) {
+  const wedding = typeof slug === 'string' ? await findWeddingBySlug(slug) : null
+  const bot = wedding && await coupleBot(wedding.id)
+  return wedding && { ...wedding, botToken: bot?.token }
+}
+
 export async function buildPublicWedding(wedding: Wedding): Promise<PublicWedding> {
   const db = useDb()
   const [events, gallery] = await Promise.all([

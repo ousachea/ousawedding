@@ -1,7 +1,8 @@
 // Sends a guest's RSVP to the couple on Telegram. Server-side only: shared by the Netlify functions
 // (netlify/functions/, live site) and the Nitro routes (server/api/, dev server).
-// One bot serves every couple. Each wedding names its couple's chat (telegramChatId); without one, alerts
-// go to the site owner's chat. The bot token and the owner's chat ID are secrets: TELEGRAM_BOT_TOKEN and
+// One shared bot serves every couple, unless a couple has their own (botToken, pasted in the admin and kept
+// privately: a local file and Netlify Blobs, never the repository). Each wedding names its couple's chat
+// (telegramChatId); without one, alerts go to the site owner's chat through the shared bot. The bot token and the owner's chat ID are secrets: TELEGRAM_BOT_TOKEN and
 // TELEGRAM_CHAT_ID in .env locally and in the Netlify site settings, never in the repository.
 
 import { MAX_GUESTS } from './utils/wedding.ts'
@@ -28,7 +29,17 @@ function pageLink(v: unknown, host: string | undefined): string[] {
 const cambodiaTime = (d: Date) => d.toLocaleString('en-GB', { timeZone: 'Asia/Phnom_Penh', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true })
 
 /** The wedding an alert belongs to: whose names head the message, and which chat it goes to */
-export interface AlertWedding { slug?: string, names: { en: { partner1: string, partner2: string } }, telegramChatId?: string, isSample?: boolean }
+export interface AlertWedding { slug?: string, names: { en: { partner1: string, partner2: string } }, telegramChatId?: string, botToken?: string, isSample?: boolean }
+
+/** What a bot token from @BotFather looks like, e.g. 123456789:AAH... */
+export const isBotToken = (v: unknown): v is string => typeof v === 'string' && /^\d{5,15}:[\w-]{30,50}$/.test(v)
+
+// The couple's own bot posts to their chat. Without a chat of theirs it falls back to the shared bot and the
+// owner's chat: the owner has never messaged the couple's bot, so it couldn't reach them.
+function route(w: AlertWedding | null | undefined) {
+  if (w?.botToken && w.telegramChatId) return { token: w.botToken, chatId: w.telegramChatId }
+  return { token: process.env.TELEGRAM_BOT_TOKEN, chatId: w?.telegramChatId || process.env.TELEGRAM_CHAT_ID }
+}
 
 /** A guest's reply, as kept for the couple. One per guest name: replying again replaces it. */
 export interface Reply { name: string, attending: boolean, guests: number, phone: string, message: string, at: string }
@@ -42,6 +53,8 @@ export interface ReplyStore {
 export interface OpenedStore {
   /** Notes that this guest opened their link; returns how many different guests have opened so far */
   add(slug: string, name: string, at: string): Promise<number>
+  /** The keys (replyKey) of every guest who opened, for the admin's count */
+  list(slug: string): Promise<string[]>
 }
 /** The key a guest's reply is kept under: the couple's address, then the name ignoring case and spacing */
 export const replyKey = (slug: string, name: string) => `${slug}/${encodeURIComponent(name.trim().replace(/\s+/g, ' ').toLowerCase())}`
@@ -59,8 +72,7 @@ export const alertWeddingBySlug = (all: Record<string, AlertWedding & { slug: st
 async function telegram(lines: string[], wedding: AlertWedding | null | undefined): Promise<number> {
   // Sample invitations (the styles on the home page) are for trying out: replies go nowhere
   if (wedding?.isSample) return 200
-  const token = process.env.TELEGRAM_BOT_TOKEN
-  const chatId = wedding?.telegramChatId || process.env.TELEGRAM_CHAT_ID
+  const { token, chatId } = route(wedding)
   if (!token || !chatId) return 503
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: 'POST',
@@ -73,8 +85,7 @@ async function telegram(lines: string[], wedding: AlertWedding | null | undefine
 
 /** Sends a file to the same chat (used for the full reply list); failures are only logged. */
 async function telegramFile(filename: string, data: Uint8Array, type: string, wedding: AlertWedding | null | undefined) {
-  const token = process.env.TELEGRAM_BOT_TOKEN
-  const chatId = wedding?.telegramChatId || process.env.TELEGRAM_CHAT_ID
+  const { token, chatId } = route(wedding)
   if (wedding?.isSample || !token || !chatId) return
   const form = new FormData()
   form.append('chat_id', chatId)
@@ -140,7 +151,7 @@ function replySheet(replies: Reply[]): Uint8Array {
 
 /** Returns the HTTP status to answer with. */
 export async function sendRsvp(body: Record<string, unknown> | null, { host, wedding, now = new Date(), store }: AlertContext = {}): Promise<number> {
-  if (!wedding?.isSample && (!process.env.TELEGRAM_BOT_TOKEN || !(wedding?.telegramChatId || process.env.TELEGRAM_CHAT_ID))) return 503
+  if (!wedding?.isSample && Object.values(route(wedding)).some(v => !v)) return 503
   if (!body || typeof body !== 'object') return 400
   // Hidden field that people never see; bots fill it in
   if (body.website) return 200

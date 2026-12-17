@@ -99,13 +99,13 @@ test('replies are kept, one per guest, and each alert ends with the running tota
   }
   const wedding = { slug: 'dara-sophea', names: { en: { partner1: 'Dara', partner2: 'Sophea' } } }
   try {
-    assert.equal(await sendRsvp({ name: 'Vanna', attending: true, guests: 2 }, { wedding, store }), 200)
+    assert.equal(await sendRsvp({ name: 'Vanna', attending: true, guests: 2 }, { wedding, store, now: new Date(1_000) }), 200)
     assert.ok(sent.at(-1)!.startsWith('✅ <b>New reply: coming</b>'))
     assert.ok(sent.at(-1)!.endsWith('\n\n📊 <b>So far</b>\n👥 <b>2 people coming</b> (1 reply)\n❌ 0 can’t come\n\n✅ <b>Coming</b> (1 reply · 2 people)\n1. Vanna 👥 2'))
-    assert.equal(await sendRsvp({ name: 'Sok', attending: false, guests: 3 }, { wedding, store }), 200)
+    assert.equal(await sendRsvp({ name: 'Sok', attending: false, guests: 3 }, { wedding, store, now: new Date(2_000) }), 200)
     assert.ok(sent.at(-1)!.endsWith('👥 <b>2 people coming</b> (1 reply)\n❌ 1 can’t come\n\n✅ <b>Coming</b> (1 reply · 2 people)\n1. Vanna 👥 2\n\n❌ <b>Can’t come</b> (1)\n1. Sok'))
     // The same guest again (any case or spacing) replaces their reply; someone not coming brings no guests
-    assert.equal(await sendRsvp({ name: '  vanna ', attending: false }, { wedding, store }), 200)
+    assert.equal(await sendRsvp({ name: '  vanna ', attending: false }, { wedding, store, now: new Date(3_000) }), 200)
     assert.ok(sent.at(-1)!.startsWith('❌ <b>Changed reply: can’t come</b>'))
     // Their new answer counts, under the name they gave last
     assert.ok(sent.at(-1)!.endsWith('👥 <b>0 people coming</b> (0 replies)\n❌ 2 can’t come\n\n❌ <b>Can’t come</b> (2)\n1. Sok\n2. vanna'))
@@ -178,6 +178,27 @@ test('the opened alert counts each guest once, however many times they open', as
     // Counting fails: the alert still goes out, without the count
     assert.equal(await sendOpened({ name: 'Sok' }, { wedding, opened: { add: async () => { throw new Error('down') } } }), 200)
     assert.ok(!sent.pop()!.includes('📊'))
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})
+
+test('a couple with their own bot gets alerts from it; without their own chat it falls back to the shared bot', async () => {
+  const sent: Array<{ url: string, chat: string }> = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async (url: string, init: RequestInit) => { sent.push({ url, chat: JSON.parse(init.body as string).chat_id }); return new Response('{}') }) as typeof fetch
+  process.env.TELEGRAM_BOT_TOKEN = 'shared'
+  process.env.TELEGRAM_CHAT_ID = 'owner'
+  const names = { en: { partner1: 'Dara', partner2: 'Sophea' } }
+  try {
+    await sendOpened({ name: 'Sok' }, { wedding: { names, telegramChatId: 'group', botToken: 'theirs' } })
+    assert.deepEqual(sent.pop(), { url: 'https://api.telegram.org/bottheirs/sendMessage', chat: 'group' })
+    await sendRsvp({ name: 'Sok', attending: true }, { wedding: { names, botToken: 'theirs' } })
+    assert.deepEqual(sent.pop(), { url: 'https://api.telegram.org/botshared/sendMessage', chat: 'owner' })
+    // Their own bot still sends when the shared one isn't set up
+    delete process.env.TELEGRAM_BOT_TOKEN
+    assert.equal(await sendRsvp({ name: 'Sok', attending: true }, { wedding: { names, telegramChatId: 'group', botToken: 'theirs' } }), 200)
+    assert.equal(await sendRsvp({ name: 'Sok', attending: true }, { wedding: { names, telegramChatId: 'group' } }), 503)
   } finally {
     globalThis.fetch = realFetch
   }
