@@ -38,6 +38,11 @@ export interface ReplyStore {
   save(slug: string, reply: Reply): Promise<boolean>
   list(slug: string): Promise<Reply[]>
 }
+/** Where opened links are kept, one per guest name (same key as replies) */
+export interface OpenedStore {
+  /** Notes that this guest opened their link; returns how many different guests have opened so far */
+  add(slug: string, name: string, at: string): Promise<number>
+}
 /** The key a guest's reply is kept under: the couple's address, then the name ignoring case and spacing */
 export const replyKey = (slug: string, name: string) => `${slug}/${encodeURIComponent(name.trim().replace(/\s+/g, ' ').toLowerCase())}`
 /** The couple's running total, e.g. "So far: 12 coming (25 guests) · 3 can't come" */
@@ -79,15 +84,25 @@ async function telegramFile(filename: string, data: Uint8Array, type: string, we
 }
 
 /** Where the request came from: `host` is the site serving it (for the page link), `wedding` the couple, `now` the time shown */
-export interface AlertContext { host?: string, wedding?: AlertWedding | null, now?: Date, store?: ReplyStore }
+export interface AlertContext { host?: string, wedding?: AlertWedding | null, now?: Date, store?: ReplyStore, opened?: OpenedStore }
 
 // The couple's names under the heading, so an owner looking after several couples can tell alerts apart
 const coupleLine = (w: AlertWedding | null | undefined) => (w ? [`💍 ${esc(w.names.en.partner1)} &amp; ${esc(w.names.en.partner2)}`] : [])
 
 /** A guest opened their personal link: { name, lang, url }. The page sends it once per browser. */
-export async function sendOpened(body: Record<string, unknown> | null, { host, wedding, now = new Date() }: AlertContext = {}): Promise<number> {
+export async function sendOpened(body: Record<string, unknown> | null, { host, wedding, now = new Date(), opened }: AlertContext = {}): Promise<number> {
   const name = text(body?.name, 120)
   if (!name) return 400
+  // The running count of guests who opened their link. If keeping it fails, the alert still goes out without it.
+  let count: string[] = []
+  if (opened && wedding?.slug && !wedding.isSample) {
+    try {
+      const n = await opened.add(wedding.slug, name, now.toISOString())
+      count = ['', `📊 <b>${n} ${n === 1 ? 'guest has' : 'guests have'} opened their invitation so far</b>`]
+    } catch (e) {
+      console.error('Could not count the opened link', e)
+    }
+  }
   return telegram([
     '👀 <b>Invitation opened</b>',
     ...coupleLine(wedding),
@@ -96,6 +111,7 @@ export async function sendOpened(body: Record<string, unknown> | null, { host, w
     `🌐 ${body!.lang === 'km' ? 'Khmer' : 'English'} invitation`,
     `🕒 ${cambodiaTime(now)}`,
     ...pageLink(body!.url, host),
+    ...count,
   ], wedding)
 }
 

@@ -159,3 +159,26 @@ test('a reply brings at most 4 people', async () => {
     globalThis.fetch = realFetch
   }
 })
+
+test('the opened alert counts each guest once, however many times they open', async () => {
+  const sent: string[] = []
+  const realFetch = globalThis.fetch
+  globalThis.fetch = (async (_url: string, init: RequestInit) => { sent.push(JSON.parse(init.body as string).text); return new Response('{}') }) as typeof fetch
+  process.env.TELEGRAM_BOT_TOKEN = 'x'
+  process.env.TELEGRAM_CHAT_ID = '1'
+  const seen = new Set<string>()
+  const opened = { add: async (slug: string, name: string) => { seen.add(replyKey(slug, name)); return seen.size } }
+  const wedding = { slug: 'dara-sophea', names: { en: { partner1: 'Dara', partner2: 'Sophea' } } }
+  try {
+    await sendOpened({ name: 'Sok' }, { wedding, opened })
+    assert.ok(sent.pop()!.endsWith('\n\n📊 <b>1 guest has opened their invitation so far</b>'))
+    await sendOpened({ name: 'Vanna' }, { wedding, opened })
+    await sendOpened({ name: ' vanna ' }, { wedding, opened })
+    assert.ok(sent.pop()!.endsWith('📊 <b>2 guests have opened their invitation so far</b>'))
+    // Counting fails: the alert still goes out, without the count
+    assert.equal(await sendOpened({ name: 'Sok' }, { wedding, opened: { add: async () => { throw new Error('down') } } }), 200)
+    assert.ok(!sent.pop()!.includes('📊'))
+  } finally {
+    globalThis.fetch = realFetch
+  }
+})

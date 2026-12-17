@@ -4,8 +4,8 @@ import { join } from 'node:path'
 // Public collections (shown on the invitation) live in content/, which is committed and published.
 // The guest list and replies sent to the dev server are private and stay in .data/local/, which git
 // ignores (the repository is public).
-export type Collection = 'weddings' | 'events' | 'gallery' | 'guests' | 'site' | 'replies'
-const PRIVATE: Collection[] = ['guests', 'replies']
+export type Collection = 'weddings' | 'events' | 'gallery' | 'guests' | 'site' | 'replies' | 'opened'
+const PRIVATE: Collection[] = ['guests', 'replies', 'opened']
 
 /**
  * Minimal document store on JSON files, one file per collection. Used by the admin on your computer;

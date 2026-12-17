@@ -1,4 +1,4 @@
-import { replyKey, type Reply, type ReplyStore } from '~~/shared/rsvp'
+import { replyKey, type OpenedStore, type Reply, type ReplyStore } from '~~/shared/rsvp'
 
 /** Replies sent to the dev server (trying the invitation on this computer), kept in .data/local/ */
 export function localReplies(): ReplyStore {
@@ -10,6 +10,16 @@ export function localReplies(): ReplyStore {
       return !!before
     },
     list: slug => useDb().where<Reply>('replies', 'slug', slug),
+  }
+}
+
+/** Guests who opened their link on the dev server, kept in .data/local/ */
+export function localOpened(): OpenedStore {
+  return {
+    async add(slug, name, at) {
+      await useDb().set('opened', replyKey(slug, name), { slug, name, at })
+      return (await useDb().where('opened', 'slug', slug)).length
+    },
   }
 }
 
