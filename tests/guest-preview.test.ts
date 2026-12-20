@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { addGuestToTitles, fixPartialRedirect, personalLink, setShareUrl, withGuestName } from '../shared/guest-preview.ts'
-import { guestNameFromLink, inviteLink, linkName, parseSpouse, withSpouse } from '../shared/utils/wedding.ts'
+import { guestNameFromLink, inviteLink, linkName, linkNameFor, parseSpouse, withSpouse } from '../shared/utils/wedding.ts'
 
 const page = (lang: string) => `<html lang="${lang}"><head><title>Ousa &amp; Kanha</title><meta property="og:title" content="Ousa & Kanha"><meta name="twitter:title" content="Ousa & Kanha"><meta property="og:description" content="x"></head></html>`
 
@@ -75,6 +75,27 @@ test('a title and name built into a link read back the same', () => {
   assert.equal(guestNameFromLink(linkName('HE', 'Sok Dara'), 'km'), 'ឯកឧត្តម Sok Dara')
   assert.equal(guestNameFromLink(linkName('LokChumteav', 'Chan Sophea'), 'en'), 'Lok Chumteav Chan Sophea')
   assert.equal(guestNameFromLink(linkName('Mr', 'សុខ ដារ៉ា'), 'km'), 'លោក សុខ ដារ៉ា')
+  assert.equal(guestNameFromLink(linkName('Uncle', 'Sok Dara'), 'km'), 'ពូ Sok Dara')
+  assert.equal(guestNameFromLink('AuntSophea', 'en'), 'Auntie Sophea')
+  assert.equal(withSpouse(guestNameFromLink('UncleSokDara', 'en'), 'wife', 'en'), 'Uncle Sok Dara & Auntie')
+  assert.equal(withSpouse(guestNameFromLink('UncleSokDara', 'km'), 'wife', 'km'), 'ពូ Sok Dara និងមីង')
+  assert.equal(withSpouse(guestNameFromLink('AuntieSophea', 'en'), 'husband', 'en'), 'Auntie Sophea & Uncle')
+  assert.equal(withSpouse(guestNameFromLink('MrSokDara', 'en'), 'wife', 'en'), 'Mr. Sok Dara and wife')
   assert.equal(linkName('', 'Mrs Chan Sophea'), 'MrsChanSophea')
   assert.equal(withSpouse(guestNameFromLink(linkName('Mr', 'Sok Dara'), 'en'), linkName('', 'Mrs Chan Sophea'), 'en'), 'Mr. Sok Dara & Mrs. Chan Sophea')
+})
+
+test('a link can carry the guest’s Khmer name (km=) for the Khmer page', () => {
+  const to = linkName('Uncle', 'Sok Dara')
+  const km = linkName('Uncle', 'សុខ ដារ៉ា')
+  assert.equal(guestNameFromLink(linkNameFor(to, km, 'km'), 'km'), 'ពូ សុខ ដារ៉ា')
+  assert.equal(guestNameFromLink(linkNameFor(to, km, 'en'), 'en'), 'Uncle Sok Dara')
+  assert.equal(linkNameFor(to, null, 'km'), to)
+  // A Khmer title typed by hand: written per language, and left off the reply form's name
+  assert.equal(guestNameFromLink('ពូ-សុខ-ដារ៉ា', 'en'), 'Uncle សុខ ដារ៉ា')
+  assert.equal(guestNameFromLink('ពូ-សុខ-ដារ៉ា', 'km', false), 'សុខ ដារ៉ា')
+  assert.equal(guestNameFromLink('លោក-និងលោកស្រី-សុខ', 'km', false), 'សុខ')
+  assert.equal(guestNameFromLink('លោកជំទាវ-ចាន់', 'km'), 'លោកជំទាវ ចាន់')
+  assert.equal(linkNameFor(to, ' ', 'km'), to)
+  assert.match(personalLink(new URL(`https://site.app/km/w/?to=${to}&km=${encodeURIComponent(km)}&x=1`)), /\?to=UncleSokDara&km=Uncle-/)
 })

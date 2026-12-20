@@ -974,9 +974,19 @@
     },
     "remove": "ដក {item} ចេញ",
     "step": "ជំហានទី {n}",
+    "linksGroups": {
+      "everyday": "ទូទៅ",
+      "couples": "ស្វាមីភរិយា",
+      "family": "ក្រុមគ្រួសារ",
+      "honours": "គោរម្យងារ",
+      "teachers": "គ្រូ និងបណ្ឌិត"
+    },
     "linksStep1": "ជ្រើសរើសងារ",
     "linksStep2": "វាយឈ្មោះ",
     "linksNamePh": "ឧ. Sok Dara",
+    "linksNameEn": "ជាភាសាអង់គ្លេស",
+    "linksNameKm": "ជាភាសាខ្មែរ (មិនបាច់ក៏បាន)",
+    "linksNameKmPh": "ឧ. សុខ ដារ៉ា",
     "linksSpousePh": "ឧ. Mrs Chan Sophea",
     "linksCouple": "ងារនេះដាក់ឈ្មោះអ្នកទាំងពីររួចហើយ។",
     "linksNoTitle": "គ្មានងារ",
@@ -1000,6 +1010,9 @@
     "next": "ខែបន្ទាប់",
     "today": "ថ្ងៃនេះ",
     "clear": "លុបចេញ"
+  },
+  "links": {
+    "nav": "តំណផ្ទាល់ខ្លួន"
   },
   "templates": {
     "nav": "គំរូ",

@@ -974,9 +974,19 @@
     },
     "remove": "Remove {item}",
     "step": "Step {n}",
+    "linksGroups": {
+      "everyday": "Everyday",
+      "couples": "Couples",
+      "family": "Family",
+      "honours": "Honorifics",
+      "teachers": "Teachers & doctors"
+    },
     "linksStep1": "Choose a title",
     "linksStep2": "Type their name",
     "linksNamePh": "e.g. Sok Dara",
+    "linksNameEn": "In English",
+    "linksNameKm": "In Khmer (optional)",
+    "linksNameKmPh": "e.g. សុខ ដារ៉ា",
     "linksSpousePh": "e.g. Mrs Chan Sophea",
     "linksCouple": "This title already names both of them.",
     "linksNoTitle": "No title",
@@ -1000,6 +1010,9 @@
     "next": "Next month",
     "today": "Today",
     "clear": "Clear"
+  },
+  "links": {
+    "nav": "Personal links"
   },
   "templates": {
     "nav": "Templates",

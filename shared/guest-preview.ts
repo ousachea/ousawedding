@@ -29,7 +29,7 @@ export function setShareUrl(html: string, url: string): string {
 export function personalLink(requestUrl: URL): string {
   const path = requestUrl.pathname.endsWith('/') ? requestUrl.pathname : `${requestUrl.pathname}/`
   const query = new URLSearchParams()
-  for (const key of ['to', 'with']) {
+  for (const key of ['to', 'km', 'with']) {
     const v = requestUrl.searchParams.get(key)
     if (v) query.set(key, v)
   }

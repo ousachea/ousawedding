@@ -86,8 +86,11 @@ onBeforeUnmount(() => stopTilt())
 // Personal links carry the guest's name (?to=…), and with=wife, with=husband or with=<spouse's name> when their spouse is invited
 // too. The page is the same static file for everyone, so they are read in the browser after it loads.
 // The envelope addresses the couple ("… and wife"); the RSVP form is filled with the guest's own name.
-// The name as typed in the link; shown with its title in the page's language ("Mr." / "លោក")
-const linkName = ref('')
+// The name as typed in the link; shown with its title in the page's language ("Mr." / "លោក").
+// km= is the guest's name in Khmer, for the Khmer page; without it both languages use to=
+const toName = ref('')
+const kmName = ref('')
+const linkName = computed(() => linkNameFor(toName.value, kmName.value, loc.value))
 const guestName = computed(() => linkName.value && guestNameFromLink(linkName.value, loc.value))
 const guestSpouse = ref<Spouse>('')
 const addressedTo = computed(() => guestName.value && withSpouse(guestName.value, guestSpouse.value, loc.value))
@@ -119,13 +122,14 @@ onMounted(() => {
     }
   }
   const to = route.query.to
-  if (typeof to === 'string') linkName.value = to
+  if (typeof to === 'string') toName.value = to
+  if (typeof route.query.km === 'string') kmName.value = route.query.km
   guestSpouse.value = parseSpouse(route.query.with)
   // Tell the couple on Telegram that this guest opened their link, once per browser
-  if (!linkName.value) return
-  const key = `opened:${slug}:${linkName.value}`
+  if (!toName.value) return
+  const key = `opened:${slug}:${toName.value}`
   try { if (localStorage.getItem(key)) return; localStorage.setItem(key, '1') } catch {}
-  const name = withSpouse(guestNameFromLink(linkName.value, 'en'), guestSpouse.value, 'en')
+  const name = withSpouse(guestNameFromLink(toName.value, 'en'), guestSpouse.value, 'en')
   $fetch('/api/opened', { method: 'POST', body: { name, lang: loc.value, url: location.href, slug } }).catch(() => {})
 })
 

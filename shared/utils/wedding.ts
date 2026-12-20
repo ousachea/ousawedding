@@ -25,13 +25,20 @@ export function inviteLink(wedding: { slug: string }, guestName: string, siteUrl
 }
 
 const SPOUSE_WORDS = { en: { wife: 'and wife', husband: 'and husband' }, km: { wife: 'និងភរិយា', husband: 'និងស្វាមី' } }
+const UNCLE = { en: 'Uncle', km: 'ពូ' }
+const AUNTIE = { en: 'Auntie', km: 'មីង' }
 /**
  * A guest's name as the envelope addresses them: "Sok Dara and wife", "សុខ ដារ៉ា និងភរិយា", or with the
  * spouse's own name (written like a link's name): "Mr. Sok Dara & Mrs. Chan Sophea", "លោក សុខ ដារ៉ា និងលោកស្រី ចាន់ សុភា".
  */
 export function withSpouse(name: string, spouse: Spouse | undefined, locale: 'km' | 'en') {
   if (!spouse) return name
-  if (spouse === 'wife' || spouse === 'husband') return `${name} ${SPOUSE_WORDS[locale][spouse]}`
+  if (spouse === 'wife' || spouse === 'husband') {
+    // An uncle comes with an auntie, not "and wife" (and an auntie with an uncle)
+    const [self, other] = spouse === 'wife' ? [UNCLE, AUNTIE] : [AUNTIE, UNCLE]
+    if (name.startsWith(`${self[locale]} `)) return locale === 'km' ? `${name} និង${other.km}` : `${name} & ${other.en}`
+    return `${name} ${SPOUSE_WORDS[locale][spouse]}`
+  }
   const other = guestNameFromLink(spouse, locale)
   return locale === 'km' ? `${name} និង${other}` : `${name} & ${other}`
 }
@@ -66,7 +73,7 @@ export const HOME_FEATURES = ['envelope', 'languages', 'schedule', 'gallery', 'm
 export type HomeFeature = typeof HOME_FEATURES[number]
 
 /** The titles a personal link can start with, as a link writes them ('' = no title) */
-export const GUEST_TITLES = ['Mr', 'Mrs', 'MrAndMrs', 'Ms', 'Miss', 'Dr', 'HE', 'HEAndLokChumteav', 'LokChumteav', 'Oknha', 'OknhaAndLokChumteav', 'Samdech', 'LokKru', 'NeakKru', ''] as const
+export const GUEST_TITLES = ['Mr', 'Mrs', 'MrAndMrs', 'Ms', 'Miss', 'Dr', 'HE', 'HEAndLokChumteav', 'LokChumteav', 'Oknha', 'OknhaAndLokChumteav', 'Samdech', 'LokKru', 'NeakKru', 'Uncle', 'Auntie', ''] as const
 
 // Titles a link can start with ("MrCheaOusa"), written out per language. Couples' titles come first,
 // so "HE" doesn't claim the start of "HE and Lok Chumteav".
@@ -85,6 +92,8 @@ const TITLES = [
   [/^ms /i, { en: 'Ms.', km: 'អ្នកនាង' }],
   [/^miss /i, { en: 'Miss', km: 'កញ្ញា' }],
   [/^dr /i, { en: 'Dr.', km: 'បណ្ឌិត' }],
+  [/^uncle /i, UNCLE],
+  [/^aunt(?:ie)? /i, AUNTIE],
 ] as const
 
 /**
@@ -112,13 +121,16 @@ export function guestNameFromLink(raw: string, locale: 'km' | 'en' = 'en', withT
     .replace(/\s+/g, ' ').trim().slice(0, 120)
   // Typed all in lower case ("chea ousa"): capitalise each word
   if (!/\p{Lu}/u.test(name)) name = name.replace(/(^|\s)(\p{Ll})/gu, (_, s, c) => s + c.toUpperCase())
-  const title = TITLES.find(([re]) => re.test(`${name} `))
+  // A title typed in Khmer ("ពូ-សុខ") is recognised too, so the reply form gets the name alone
+  const title = TITLES.find(([re, w]) => re.test(`${name} `) || `${name} `.startsWith(`${w.km} `))
   if (!title) return name
-  const rest = `${name} `.replace(title[0], '').trim()
+  const rest = (title[0].test(`${name} `) ? `${name} `.replace(title[0], '') : name.slice(title[1].km.length)).trim()
   // A title alone, with no name after it, is kept as typed
   if (!rest) return name
   return withTitle ? `${title[1][locale]} ${rest}` : rest
 }
+/** The guest's name a personal link gives in a language: the Khmer page takes km= (their Khmer name) when the link has one, else to= */
+export const linkNameFor = (to: string, km: string | null | undefined, locale: 'km' | 'en') => (locale === 'km' && km?.trim()) || to
 /** The spouse from a link's `with=` value: wife, husband or the spouse's name; none when missing. */
 export const parseSpouse = (v: unknown): Spouse => (typeof v === 'string' ? v.trim().slice(0, 120) : '')
 
