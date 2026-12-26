@@ -160,7 +160,8 @@ export function shareMeta(
 
 /**
  * The venue's map: what to show in the embedded map and where Directions goes. Coordinates in a full Google Maps
- * link pin the exact spot; short links (maps.app.goo.gl) can't be read, so the venue and address are searched.
+ * link pin the exact spot; a link shared from the phone app has none, but names the place by its ID (ftid=0x…:0x…).
+ * Short links (maps.app.goo.gl) can't be read, so the venue and address are searched.
  * Null when there is nothing to find.
  */
 export function venueMap(location: { venue: Record<'km' | 'en', string>, address: Record<'km' | 'en', string>, mapUrl: string } | undefined) {
@@ -171,9 +172,11 @@ export function venueMap(location: { venue: Record<'km' | 'en', string>, address
   // English first: Google finds Latin-script places more reliably
   const text = [venue.en || venue.km, address.en || address.km].filter(Boolean).join(', ')
   const q = coords ? `${coords[1]},${coords[2]}` : text
-  if (!q) return null
+  // The ID's second half is the place's number in Google Maps, written in hexadecimal
+  const place = coords ? null : mapUrl.match(/[?&]ftid=0x[\da-f]+(?::|%3A)(0x[\da-f]+)/i)
+  if (!q && !place) return null
   return {
-    embed: `https://maps.google.com/maps?q=${encodeURIComponent(q)}&z=17&output=embed`,
+    embed: `https://maps.google.com/maps?${place ? `cid=${BigInt(place[1]!)}` : `q=${encodeURIComponent(q)}`}&z=17&output=embed`,
     directions: mapUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`,
   }
 }
