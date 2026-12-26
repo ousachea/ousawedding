@@ -27,6 +27,9 @@ export const siteSchema = z.object({
   }).default({ base: { usd: null, khr: null }, addons: {} }),
 })
 
+/** The point of a cropped photo kept in view, as CSS object-position */
+const position = z.string().regex(/^\d{1,3}(\.\d)?% \d{1,3}(\.\d)?%$/).default('50% 50%')
+
 export const weddingSchema = z.object({
   slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Lowercase letters, numbers and dashes').max(60)
     // The invitation lives at /<slug>, so it can't take a path the site already uses
@@ -45,12 +48,14 @@ export const weddingSchema = z.object({
   coverImage: url,
   // Each partner's portrait, shown above their parents' names
   partnerPhotos: z.object({ partner1: url, partner2: url }).default({ partner1: '', partner2: '' }),
-  coverPosition: z.string().regex(/^\d{1,3}(\.\d)?% \d{1,3}(\.\d)?%$/).default('50% 50%'),
+  partnerPositions: z.object({ partner1: position, partner2: position }).default({ partner1: '50% 50%', partner2: '50% 50%' }),
+  partnerZooms: z.object({ partner1: z.number().min(1).max(3), partner2: z.number().min(1).max(3) }).default({ partner1: 1, partner2: 1 }),
+  coverPosition: position,
   theme: z.object({
     background: color, accent: color, secondary: color, tertiary: color, text: color,
     headingFont: z.enum(['serif', 'sans']),
     motif: z.enum(['lotus', 'kbach', 'none']),
-    style: z.enum(['classic', 'floral', 'ruby', 'emerald', 'modern']).default('classic'),
+    style: z.enum(['classic', 'floral', 'ruby', 'emerald', 'modern', 'olive']).default('classic'),
     fontEn: z.enum(['', ...FONTS_EN]).default(''),
     fontKm: z.enum(['', ...FONTS_KM]).default(''),
     variants: z.object({ envelope: z.enum(['', ...ELEMENT_VARIANTS.envelope]).default('') }).default({ envelope: '' }),

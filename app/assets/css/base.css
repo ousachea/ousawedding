@@ -270,6 +270,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .wedding.style-modern .section-icon { display: none; }
 .wedding.style-modern :is(.card, .frame, .photo, .photo img, .thumb, .pic, .mat, .countdown, .unit) { border-radius: 0; }
 
+/* Olive style: warm cream and olive green, italic serif titles over an olive branch (a mask, so it takes the
+   theme colour), pill buttons */
+.wedding.style-olive { --branch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24'%3E%3Cpath d='M8 16Q60 6 112 16' fill='none' stroke='%23000' stroke-width='1'/%3E%3Cg transform='translate(20 14.0) scale(1 1)'%3E%3Cpath d='M0 0Q-9 -9 -13 -7Q-10 -1 0 0M0 0Q-9 7 -13 5Q-8 -1 0 0'/%3E%3C/g%3E%3Cg transform='translate(34 12.3) scale(1 1)'%3E%3Cpath d='M0 0Q-9 -9 -13 -7Q-10 -1 0 0M0 0Q-9 7 -13 5Q-8 -1 0 0'/%3E%3C/g%3E%3Cg transform='translate(48 11.3) scale(1 1)'%3E%3Cpath d='M0 0Q-9 -9 -13 -7Q-10 -1 0 0M0 0Q-9 7 -13 5Q-8 -1 0 0'/%3E%3C/g%3E%3Cg transform='translate(72 11.3) scale(-1 1)'%3E%3Cpath d='M0 0Q-9 -9 -13 -7Q-10 -1 0 0M0 0Q-9 7 -13 5Q-8 -1 0 0'/%3E%3C/g%3E%3Cg transform='translate(86 12.3) scale(-1 1)'%3E%3Cpath d='M0 0Q-9 -9 -13 -7Q-10 -1 0 0M0 0Q-9 7 -13 5Q-8 -1 0 0'/%3E%3C/g%3E%3Cg transform='translate(100 14.0) scale(-1 1)'%3E%3Cpath d='M0 0Q-9 -9 -13 -7Q-10 -1 0 0M0 0Q-9 7 -13 5Q-8 -1 0 0'/%3E%3C/g%3E%3Ccircle cx='55' cy='14.5' r='2.6'/%3E%3Ccircle cx='65' cy='14.5' r='2.6'/%3E%3Ccircle cx='60' cy='8' r='2.2'/%3E%3C/svg%3E"); }
+.wedding.style-olive .btn { border-radius: 999px; }
+.wedding.style-olive .btn-primary { background: var(--c-secondary); border-color: var(--c-secondary); }
+.wedding.style-olive .section-title { font-family: var(--font-heading); font-style: italic; font-weight: 500; color: var(--c-secondary); }
+.wedding.style-olive .section-title:lang(km) { font-style: normal; font-size: 1.6rem; line-height: 1.6; }
+.wedding.style-olive :is(.section-title, .hero .eyebrow)::after {
+  content: ''; display: block; width: 7.5rem; height: 1.5rem; margin: var(--space-2) auto 0; background: var(--c-secondary);
+  -webkit-mask: var(--branch) center / contain no-repeat; mask: var(--branch) center / contain no-repeat;
+}
+.wedding.style-olive .section-icon { color: var(--c-secondary); }
+.wedding.style-olive .section-icon::before { border-style: solid; }
+
 /* Phones draw date and time boxes their own way (taller, text centred); match the other boxes */
 .field input[type='date'], .field input[type='datetime-local'], .field input[type='time'] {
   -webkit-appearance: none; appearance: none; text-align: left; line-height: normal;

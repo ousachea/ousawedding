@@ -79,7 +79,7 @@ const motes = [
         <div v-if="hasParents || photos.partner1 || photos.partner2" class="parents step" :style="step(5)">
           <div v-for="n in ([1, 2] as const)" :key="n">
             <figure v-if="photos[`partner${n}`]" class="polaroid">
-              <img :src="photos[`partner${n}`]" alt="" width="240" height="240" loading="lazy">
+              <span class="print"><img :src="photos[`partner${n}`]" :style="cropStyle(w.partnerPositions?.[`partner${n}`], w.partnerZooms?.[`partner${n}`])" alt="" width="240" height="240" loading="lazy"></span>
               <figcaption>{{ w.names[locale][`partner${n}`] }}</figcaption>
             </figure>
             <p v-if="hasParents">
@@ -140,7 +140,8 @@ const motes = [
   box-shadow: 0 12px 24px -12px rgb(40 30 20 / 0.45), 0 1px 3px rgb(40 30 20 / 0.15);
 }
 .parents > :nth-child(2) .polaroid { rotate: 3deg; }
-.polaroid img { width: 100%; aspect-ratio: 1; object-fit: cover; outline: 1px solid rgb(0 0 0 / 0.06); outline-offset: -1px; }
+.print { display: block; aspect-ratio: 1; overflow: hidden; outline: 1px solid rgb(0 0 0 / 0.06); outline-offset: -1px; }
+.print img { width: 100%; height: 100%; object-fit: cover; }
 .polaroid figcaption { padding: 0.35rem 0.25rem 0.6rem; font-family: var(--font-script); font-size: 1.15rem; line-height: 1.3; color: #3a3330; white-space: normal; }
 .polaroid figcaption:lang(km) { font-family: var(--font-serif); font-size: 0.95rem; }
 .parents-label { display: block; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--c-accent-ink); }
@@ -210,6 +211,18 @@ const motes = [
 .style-ruby .db-day { color: var(--c-secondary); }
 .style-ruby .db-row > span:not(.db-day) { font-family: var(--font-script); text-transform: none; font-size: 1.6rem; letter-spacing: 0; border-color: var(--c-secondary); color: var(--c-secondary); }
 .style-ruby .db-month { display: none; }
+
+/* Emerald style: the portraits are oval cameos, a jade band between gold rules like the page's own frame */
+/* The framed page is narrower than the screen, so the hero stays one column and the pair keeps within it */
+.style-emerald .hero-inner { grid-template-columns: 1fr; }
+.style-emerald .parents { width: 100%; }
+.style-emerald .polaroid { width: min(100% - 1.5rem, 11rem); padding: 0; background: none; box-shadow: none; rotate: none; }
+.style-emerald .parents > :nth-child(2) .polaroid { rotate: none; }
+.style-emerald .print {
+  aspect-ratio: 3 / 4; border-radius: 50%; outline: 0;
+  box-shadow: 0 0 0 2px var(--c-accent), 0 0 0 8px var(--c-secondary), 0 0 0 9.5px var(--c-accent), 0 18px 28px -8px rgb(8 59 44 / 0.45);
+}
+.style-emerald .polaroid figcaption { padding: 1.25rem 0 0; font-family: var(--font-serif); font-size: 1.25rem; font-weight: 600; color: var(--c-secondary); }
 
 /* Two columns from tablet portrait (e.g. 800px wide) upwards */
 @media (min-width: 760px) {

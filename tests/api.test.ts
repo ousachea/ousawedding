@@ -168,6 +168,11 @@ describe('guests', () => {
     await call(api, { method: 'PATCH', auth: true, body: { coverPosition: '40% 10%' } })
     await call(api, { method: 'PATCH', auth: true, body: { date: w.date } })
     assert.equal((await call(api, { auth: true })).json.coverPosition, '40% 10%')
+    const partnerPositions = { partner1: '12.5% 50%', partner2: '100% 0%' }
+    await call(api, { method: 'PATCH', auth: true, body: { partnerPositions } })
+    assert.deepEqual((await call('/api/public/weddings/our-wedding')).json.wedding.partnerPositions, partnerPositions)
+    assert.equal((await call(api, { method: 'PATCH', auth: true, body: { partnerZooms: { partner1: 9, partner2: 1 } } })).status, 400)
+    assert.equal((await call(api, { method: 'PATCH', auth: true, body: { partnerPositions: { partner1: 'red;', partner2: '0% 0%' } } })).status, 400)
   })
 
   test('guests can only be deleted once archived', async () => {

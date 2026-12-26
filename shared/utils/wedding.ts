@@ -55,6 +55,7 @@ export const INVITE_STYLES = [
   { key: 'ruby', dot: '#8B0F1A', bar: '#8B0F1A', ink: '#FFF3E6' },
   { key: 'emerald', dot: '#0E5A43', bar: '#F4F0E6', ink: '#1E2B26' },
   { key: 'modern', dot: '#1E1E1E', bar: '#F8F7F4', ink: '#2B2B2B' },
+  { key: 'olive', dot: '#5E6B34', bar: '#F6F4E9', ink: '#2C2E20' },
 ] as const
 export const DEFAULT_THEME: ThemeConfig = { background: '#F5F0F6', accent: '#C9A24A', secondary: '#5B2A86', tertiary: '#2D1640', text: '#2A1F33', headingFont: 'serif', motif: 'lotus', style: 'classic' }
 /** Each style's own colours (the admin applies them on choosing a style; the builder mixes them with any style) */
@@ -64,6 +65,7 @@ export const STYLE_THEMES: Record<WeddingStyle, ThemeConfig> = {
   ruby: { background: '#8B0F1A', accent: '#C8364A', secondary: '#8B0F1A', tertiary: '#8B0F1A', text: '#2E1A1C', headingFont: 'serif', motif: 'none', style: 'ruby' },
   emerald: { background: '#F4F0E6', accent: '#C2A14D', secondary: '#0E5A43', tertiary: '#083B2C', text: '#1E2B26', headingFont: 'serif', motif: 'kbach', style: 'emerald' },
   modern: { background: '#F8F7F4', accent: '#A88B5E', secondary: '#1E1E1E', tertiary: '#111111', text: '#2B2B2B', headingFont: 'sans', motif: 'none', style: 'modern' },
+  olive: { background: '#F6F4E9', accent: '#A9A15C', secondary: '#5E6B34', tertiary: '#3B4420', text: '#2C2E20', headingFont: 'serif', motif: 'none', style: 'olive' },
 }
 /** Designs a part of the invitation can have besides its style's own; the admin's Elements page slides through them */
 export const ELEMENT_VARIANTS = { envelope: ['wax', 'ribbon', 'stamp'] } as const satisfies { envelope: readonly EnvelopeVariant[] }
@@ -131,6 +133,8 @@ export function guestNameFromLink(raw: string, locale: 'km' | 'en' = 'en', withT
 }
 /** The guest's name a personal link gives in a language: the Khmer page takes km= (their Khmer name) when the link has one, else to= */
 export const linkNameFor = (to: string, km: string | null | undefined, locale: 'km' | 'en') => (locale === 'km' && km?.trim()) || to
+/** A cropped photo's place and zoom in its frame (the frame clips it): the same point is kept in view at any zoom */
+export const cropStyle = (position = '50% 50%', zoom = 1) => ({ objectPosition: position, transformOrigin: position, scale: zoom })
 /** The spouse from a link's `with=` value: wife, husband or the spouse's name; none when missing. */
 export const parseSpouse = (v: unknown): Spouse => (typeof v === 'string' ? v.trim().slice(0, 120) : '')
 

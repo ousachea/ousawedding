@@ -22,10 +22,14 @@ async function load() {
 }
 watch(id, load, { immediate: true })
 
-// Where each image is used: the cover (also the share preview), the public gallery, schedule items
+// Where each image is used: the cover (also the share preview), a partner's profile photo, the public gallery, schedule items
+const PARTNERS = ['partner1', 'partner2'] as const
+type Partner = typeof PARTNERS[number]
+const partnerName = (p: Partner) => wedding.value?.names[locale.value as Locale][p] || wedding.value?.names.en[p] || '?'
 const eventName = (e: WeddingEvent) => e.title[locale.value as Locale] || e.title.en
 const usesOf = (url: string, img?: GalleryImage) => [
   ...(wedding.value?.coverImage === url ? [t('admin.assets.usedCover')] : []),
+  ...PARTNERS.filter(p => wedding.value?.partnerPhotos?.[p] === url).map(p => t('admin.assets.usedPartner', { name: partnerName(p) })),
   ...(img?.visible ? [t('admin.assets.usedGallery')] : []),
   ...events.value.filter(e => e.imageUrl === url).map(e => t('admin.assets.usedEvent', { name: eventName(e) })),
 ]
@@ -65,6 +69,24 @@ async function setCover(img: GalleryImage) {
   await api(base.value, { method: 'PATCH', body: { coverImage: img.url } })
   await loadWedding()
   push(t('common.saved'))
+}
+// A partner's profile photo, shown under the names; pressing it again takes it away. A new photo starts from its centre.
+const savingProfile = ref(false)
+async function toggleProfile(img: GalleryImage, p: Partner) {
+  if (savingProfile.value) return
+  savingProfile.value = true
+  try {
+    const { partnerPhotos, partnerPositions, partnerZooms } = wedding.value!
+    await api(base.value, { method: 'PATCH', body: {
+      partnerPhotos: { partner1: '', partner2: '', ...partnerPhotos, [p]: partnerPhotos?.[p] === img.url ? '' : img.url },
+      partnerPositions: { partner1: '50% 50%', partner2: '50% 50%', ...partnerPositions, [p]: '50% 50%' },
+      partnerZooms: { partner1: 1, partner2: 1, ...partnerZooms, [p]: 1 },
+    } })
+    await loadWedding()
+    push(t('common.saved'))
+  } finally {
+    savingProfile.value = false
+  }
 }
 async function remove(img: GalleryImage) {
   const uses = usesOf(img.url, img)
@@ -130,6 +152,7 @@ const name = (img: GalleryImage, i: number) => img.caption[locale.value as Local
       </button>
     </div>
     <p v-if="filter === 'all' && images.length > 1" class="muted small">{{ t('admin.gallery.orderHint') }}</p>
+    <p v-if="images.length" class="muted small">{{ t('admin.gallery.profileHint') }}</p>
 
     <p v-if="loading && !images.length" class="muted">{{ t('common.loading') }}</p>
     <div v-else-if="!shown.length" class="panel empty-state"><p>{{ t('admin.gallery.empty') }}</p></div>
@@ -149,6 +172,12 @@ const name = (img: GalleryImage, i: number) => img.caption[locale.value as Local
             <span class="track" aria-hidden="true" />
             <span class="small">{{ t('admin.gallery.visible') }}</span>
           </label>
+        </div>
+        <div class="profile" role="group" :aria-label="t('admin.gallery.profile')">
+          <span class="muted small">{{ t('admin.gallery.profile') }}</span>
+          <button v-for="p in PARTNERS" :key="p" type="button" class="chip" :aria-pressed="wedding?.partnerPhotos?.[p] === img.url" @click="toggleProfile(img, p)">
+            <WeddingIcon v-if="wedding?.partnerPhotos?.[p] === img.url" name="check" /> {{ partnerName(p) }}
+          </button>
         </div>
         <ul class="uses">
           <li v-for="u in usesOf(img.url, img)" :key="u" class="badge responded">{{ u }}</li>
@@ -217,9 +246,16 @@ const name = (img: GalleryImage, i: number) => img.caption[locale.value as Local
 .flag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: var(--c-secondary); color: var(--c-on-secondary); font-size: 0.75rem; font-weight: 600; }
 .flag.dim { background: rgb(0 0 0 / 0.6); color: #fff; }
 .tile-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.tile .uses, .tile .fold { padding-inline: var(--space-1); }
+.tile .uses, .tile .fold, .profile { padding-inline: var(--space-1); }
 .uses { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .uses .badge { white-space: normal; }
+/* Whose profile photo this is: one toggle per partner */
+.profile { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.profile > .small { flex-basis: 100%; }
+.chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: 1 1 auto; min-height: 44px; padding: var(--space-1) var(--space-3); border: 1px solid var(--c-line); border-radius: 999px; background: none; color: var(--c-text); font: inherit; font-size: 0.85rem; cursor: pointer; transition: background-color 0.15s, border-color 0.15s, color 0.15s; }
+.chip[aria-pressed='true'] { border-color: var(--c-secondary); background: var(--c-secondary); color: var(--c-on-secondary); }
+@media (hover: hover) { .chip[aria-pressed='false']:hover { border-color: var(--c-secondary); } }
+.chip:focus-visible { outline: 2px solid var(--c-secondary); outline-offset: 2px; }
 .filled { color: var(--c-success); }
 .row-actions { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-3); }
 .delete { color: var(--c-danger); }

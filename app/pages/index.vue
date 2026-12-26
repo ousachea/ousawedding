@@ -512,7 +512,7 @@ useHead(() => ({
 .try { display: flex; flex-direction: column; align-items: center; gap: var(--space-5); }
 
 .controls { width: min(100%, 22rem); display: flex; flex-direction: column; gap: var(--space-4); }
-/* Five styles: three, then two centred under them */
+/* Three to a row; a short last row is centred */
 .style-cards { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
 .style-card { flex: 0 0 calc((100% - 2 * var(--space-2)) / 3); }
 .style-card {

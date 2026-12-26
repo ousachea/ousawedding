@@ -17,7 +17,7 @@ watch(wedding, (w) => {
   if (!w) return
   const { id: _id, createdAt: _c, updatedAt: _u, isSample: _s, ...rest } = structuredClone(toRaw(w))
   // Times are entered in the admin's own timezone, taken from the browser
-  draft.value = { partnerPhotos: { partner1: '', partner2: '' }, gifts: [], telegramChatId: '', location: { venue: { km: '', en: '' }, address: { km: '', en: '' }, mapUrl: '' }, ...rest, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || rest.timezone }
+  draft.value = { partnerPhotos: { partner1: '', partner2: '' }, partnerPositions: { partner1: '50% 50%', partner2: '50% 50%' }, partnerZooms: { partner1: 1, partner2: 1 }, gifts: [], telegramChatId: '', location: { venue: { km: '', en: '' }, address: { km: '', en: '' }, mapUrl: '' }, ...rest, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || rest.timezone }
   reset()
 }, { immediate: true })
 
@@ -199,6 +199,8 @@ async function uploadGift(event: Event) {
 const images = ref<GalleryImage[]>([])
 watch(base, async () => { images.value = await api<GalleryImage[]>(`${base.value}/gallery`).catch(() => []) }, { immediate: true })
 const photos = computed(() => draft.value!.partnerPhotos!)
+const positions = computed(() => draft.value!.partnerPositions!)
+const zooms = computed(() => draft.value!.partnerZooms!)
 const imageLabel = (img: GalleryImage) => img.caption.en || img.caption.km || img.url.split('/').pop()
 const shareField = (key: 'title' | 'description') => computed<Localized>({
   get: () => ({ km: draft.value!.share.km[key], en: draft.value!.share.en[key] }),
@@ -261,8 +263,7 @@ async function copyLink() {
           <div class="people">
             <div v-for="p in people" :key="p.key" class="person">
               <div class="person-head">
-                <img v-if="photos[p.key]" :src="photos[p.key]" alt="" class="avatar">
-                <span v-else class="avatar empty" aria-hidden="true">{{ (draft.names.en[p.key] || '?')[0] }}</span>
+                <span v-if="!photos[p.key]" class="avatar empty" aria-hidden="true">{{ (draft.names.en[p.key] || '?')[0] }}</span>
                 <button type="button" class="btn btn-ghost btn-sm" :aria-expanded="picking === p.key" @click="picking = picking === p.key ? null : p.key">
                   {{ photos[p.key] ? t('admin.couple.changePhoto') : t('admin.couple.addPhoto') }}
                 </button>
@@ -270,7 +271,8 @@ async function copyLink() {
               <fieldset v-if="picking === p.key" class="photo-pick">
                 <legend>{{ t('admin.settings.photoOf', { name: draft.names.en[p.key] }) }}</legend>
                 <p v-if="!images.length" class="hint">{{ t('admin.settings.photoHint') }}</p>
-                <div class="photo-grid">
+                <!-- Another photo starts from its centre -->
+                <div class="photo-grid" @change="positions[p.key] = '50% 50%'; zooms[p.key] = 1">
                   <label class="photo-opt none">
                     <input v-model="photos[p.key]" type="radio" :name="`photo-${p.key}`" value="" class="visually-hidden">
                     <span>{{ t('admin.settings.noPhoto') }}</span>
@@ -286,6 +288,7 @@ async function copyLink() {
                   </label>
                 </div>
               </fieldset>
+              <AdminPhotoPosition v-if="photos[p.key]" v-model="positions[p.key]" v-model:zoom="zooms[p.key]" :src="photos[p.key]" :label="t('admin.couple.position', { name: draft.names.en[p.key] })" :oval="draft.theme.style === 'emerald'" />
               <AdminLocalizedField :model-value="p.name.value" :label="t(`admin.settings.${p.key}`)" required @update:model-value="p.name.value = $event" />
               <AdminLocalizedField :model-value="p.parents.value" :label="t('admin.settings.parentsOf', { name: draft.names.en[p.key] || '…' })" multiline @update:model-value="p.parents.value = $event" />
             </div>

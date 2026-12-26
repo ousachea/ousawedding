@@ -7,7 +7,7 @@ export type Spouse = string
 export type AdminRole = 'owner' | 'editor'
 export type Motif = 'lotus' | 'kbach' | 'none'
 export type EnvelopeVariant = 'wax' | 'ribbon' | 'stamp'
-export type WeddingStyle = 'classic' | 'floral' | 'ruby' | 'emerald' | 'modern'
+export type WeddingStyle = 'classic' | 'floral' | 'ruby' | 'emerald' | 'modern' | 'olive'
 export type TextBlock = 'story' | 'thanks' | 'apology'
 export type EventIcon = 'calendar' | 'rings' | 'lotus' | 'incense' | 'knot' | 'scissors' | 'gift' | 'food' | 'guests' | 'music' | 'heart' | 'camera' | 'dress' | 'clock'
 
@@ -52,6 +52,10 @@ export interface Wedding {
   coverImage: string
   // Each partner's portrait; missing on weddings saved before it existed
   partnerPhotos?: { partner1: string, partner2: string }
+  // Point of each portrait kept in view when it is cropped, as CSS object-position; missing = centre
+  partnerPositions?: { partner1: string, partner2: string }
+  // How far each portrait is zoomed in, 1 to 3; missing = 1
+  partnerZooms?: { partner1: number, partner2: number }
   // Point of the cover photo kept in view when it is cropped, as CSS object-position ("50% 20%"); missing = centre
   coverPosition?: string
   theme: ThemeConfig

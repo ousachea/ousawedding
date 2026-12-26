@@ -658,5 +658,247 @@
     "visible": true,
     "createdAt": "2026-11-20T08:56:25.122Z",
     "updatedAt": "2026-11-20T08:56:25.122Z"
+  },
+  "4rFrr6nDQUxBKEeE": {
+    "id": "4rFrr6nDQUxBKEeE",
+    "weddingId": "40C8NoX5kxrjzgsO",
+    "storagePath": "",
+    "thumbPath": "",
+    "url": "/sample/photo-1.svg",
+    "thumbUrl": "/sample/photo-1.svg",
+    "width": 800,
+    "height": 1000,
+    "caption": {
+      "km": "រូបភាពគំរូ 1",
+      "en": "Sample photo 1"
+    },
+    "alt": {
+      "km": "រូបភាពគំរូទី 1",
+      "en": "Sample placeholder photo 1"
+    },
+    "order": 0,
+    "visible": true,
+    "createdAt": "2026-12-26T02:26:13.368Z",
+    "updatedAt": "2026-12-26T02:26:13.368Z"
+  },
+  "5DD83HubbNjxJulv": {
+    "id": "5DD83HubbNjxJulv",
+    "weddingId": "40C8NoX5kxrjzgsO",
+    "storagePath": "",
+    "thumbPath": "",
+    "url": "/sample/photo-2.svg",
+    "thumbUrl": "/sample/photo-2.svg",
+    "width": 600,
+    "height": 800,
+    "caption": {
+      "km": "រូបភាពគំរូ 2",
+      "en": "Sample photo 2"
+    },
+    "alt": {
+      "km": "រូបភាពគំរូទី 2",
+      "en": "Sample placeholder photo 2"
+    },
+    "order": 1,
+    "visible": true,
+    "createdAt": "2026-12-26T02:26:13.368Z",
+    "updatedAt": "2026-12-26T02:26:13.368Z"
+  },
+  "BKMXel4DefjU0NGY": {
+    "id": "BKMXel4DefjU0NGY",
+    "weddingId": "40C8NoX5kxrjzgsO",
+    "storagePath": "",
+    "thumbPath": "",
+    "url": "/sample/photo-3.svg",
+    "thumbUrl": "/sample/photo-3.svg",
+    "width": 800,
+    "height": 1000,
+    "caption": {
+      "km": "រូបភាពគំរូ 3",
+      "en": "Sample photo 3"
+    },
+    "alt": {
+      "km": "រូបភាពគំរូទី 3",
+      "en": "Sample placeholder photo 3"
+    },
+    "order": 2,
+    "visible": true,
+    "createdAt": "2026-12-26T02:26:13.368Z",
+    "updatedAt": "2026-12-26T02:26:13.368Z"
+  },
+  "WVyFllLuYByAlDzh": {
+    "id": "WVyFllLuYByAlDzh",
+    "weddingId": "40C8NoX5kxrjzgsO",
+    "storagePath": "",
+    "thumbPath": "",
+    "url": "/sample/photo-4.svg",
+    "thumbUrl": "/sample/photo-4.svg",
+    "width": 600,
+    "height": 800,
+    "caption": {
+      "km": "រូបភាពគំរូ 4",
+      "en": "Sample photo 4"
+    },
+    "alt": {
+      "km": "រូបភាពគំរូទី 4",
+      "en": "Sample placeholder photo 4"
+    },
+    "order": 3,
+    "visible": true,
+    "createdAt": "2026-12-26T02:26:13.368Z",
+    "updatedAt": "2026-12-26T02:26:13.368Z"
+  },
+  "IjeNT43oYEuQfXN4": {
+    "id": "IjeNT43oYEuQfXN4",
+    "weddingId": "tvFiGu5LEb0OcBsg",
+    "storagePath": "weddings/tvFiGu5LEb0OcBsg/gallery/IjeNT43oYEuQfXN4.webp",
+    "thumbPath": "weddings/tvFiGu5LEb0OcBsg/gallery/IjeNT43oYEuQfXN4_thumb.webp",
+    "url": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/IjeNT43oYEuQfXN4.webp",
+    "thumbUrl": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/IjeNT43oYEuQfXN4_thumb.webp",
+    "width": 2000,
+    "height": 1333,
+    "caption": {
+      "km": "",
+      "en": ""
+    },
+    "alt": {
+      "km": "",
+      "en": ""
+    },
+    "order": 0,
+    "visible": true,
+    "createdAt": "2026-12-26T02:26:53.631Z",
+    "updatedAt": "2026-12-26T02:26:53.631Z"
+  },
+  "v61qd_TXq0Njgk21": {
+    "id": "v61qd_TXq0Njgk21",
+    "weddingId": "tvFiGu5LEb0OcBsg",
+    "storagePath": "weddings/tvFiGu5LEb0OcBsg/gallery/v61qd_TXq0Njgk21.webp",
+    "thumbPath": "weddings/tvFiGu5LEb0OcBsg/gallery/v61qd_TXq0Njgk21_thumb.webp",
+    "url": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/v61qd_TXq0Njgk21.webp",
+    "thumbUrl": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/v61qd_TXq0Njgk21_thumb.webp",
+    "width": 1330,
+    "height": 2000,
+    "caption": {
+      "km": "",
+      "en": ""
+    },
+    "alt": {
+      "km": "",
+      "en": ""
+    },
+    "order": 1,
+    "visible": true,
+    "createdAt": "2026-12-26T02:32:54.662Z",
+    "updatedAt": "2026-12-26T02:32:54.662Z"
+  },
+  "l24sSHfCP-gC7Ksa": {
+    "id": "l24sSHfCP-gC7Ksa",
+    "weddingId": "tvFiGu5LEb0OcBsg",
+    "storagePath": "weddings/tvFiGu5LEb0OcBsg/gallery/l24sSHfCP-gC7Ksa.webp",
+    "thumbPath": "weddings/tvFiGu5LEb0OcBsg/gallery/l24sSHfCP-gC7Ksa_thumb.webp",
+    "url": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/l24sSHfCP-gC7Ksa.webp",
+    "thumbUrl": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/l24sSHfCP-gC7Ksa_thumb.webp",
+    "width": 2000,
+    "height": 1333,
+    "caption": {
+      "km": "",
+      "en": ""
+    },
+    "alt": {
+      "km": "",
+      "en": ""
+    },
+    "order": 2,
+    "visible": true,
+    "createdAt": "2026-12-26T02:32:55.178Z",
+    "updatedAt": "2026-12-26T02:32:55.178Z"
+  },
+  "B3MHfMfTev6_Mktr": {
+    "id": "B3MHfMfTev6_Mktr",
+    "weddingId": "tvFiGu5LEb0OcBsg",
+    "storagePath": "weddings/tvFiGu5LEb0OcBsg/gallery/B3MHfMfTev6_Mktr.webp",
+    "thumbPath": "weddings/tvFiGu5LEb0OcBsg/gallery/B3MHfMfTev6_Mktr_thumb.webp",
+    "url": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/B3MHfMfTev6_Mktr.webp",
+    "thumbUrl": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/B3MHfMfTev6_Mktr_thumb.webp",
+    "width": 2000,
+    "height": 1333,
+    "caption": {
+      "km": "",
+      "en": ""
+    },
+    "alt": {
+      "km": "",
+      "en": ""
+    },
+    "order": 3,
+    "visible": true,
+    "createdAt": "2026-12-26T02:32:55.732Z",
+    "updatedAt": "2026-12-26T02:32:55.732Z"
+  },
+  "mmP4NnS_K9h2xrNo": {
+    "id": "mmP4NnS_K9h2xrNo",
+    "weddingId": "tvFiGu5LEb0OcBsg",
+    "storagePath": "weddings/tvFiGu5LEb0OcBsg/gallery/mmP4NnS_K9h2xrNo.webp",
+    "thumbPath": "weddings/tvFiGu5LEb0OcBsg/gallery/mmP4NnS_K9h2xrNo_thumb.webp",
+    "url": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/mmP4NnS_K9h2xrNo.webp",
+    "thumbUrl": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/mmP4NnS_K9h2xrNo_thumb.webp",
+    "width": 1365,
+    "height": 2000,
+    "caption": {
+      "km": "",
+      "en": ""
+    },
+    "alt": {
+      "km": "",
+      "en": ""
+    },
+    "order": 4,
+    "visible": true,
+    "createdAt": "2026-12-26T02:32:56.193Z",
+    "updatedAt": "2026-12-26T02:32:56.193Z"
+  },
+  "OyIJVRoC8tNLHWQH": {
+    "id": "OyIJVRoC8tNLHWQH",
+    "weddingId": "tvFiGu5LEb0OcBsg",
+    "storagePath": "weddings/tvFiGu5LEb0OcBsg/gallery/OyIJVRoC8tNLHWQH.webp",
+    "thumbPath": "weddings/tvFiGu5LEb0OcBsg/gallery/OyIJVRoC8tNLHWQH_thumb.webp",
+    "url": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/OyIJVRoC8tNLHWQH.webp",
+    "thumbUrl": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/OyIJVRoC8tNLHWQH_thumb.webp",
+    "width": 2000,
+    "height": 1333,
+    "caption": {
+      "km": "",
+      "en": ""
+    },
+    "alt": {
+      "km": "",
+      "en": ""
+    },
+    "order": 5,
+    "visible": true,
+    "createdAt": "2026-12-26T02:32:56.504Z",
+    "updatedAt": "2026-12-26T02:33:07.425Z"
+  },
+  "bw-Ch4muUvrC-rRQ": {
+    "id": "bw-Ch4muUvrC-rRQ",
+    "weddingId": "tvFiGu5LEb0OcBsg",
+    "storagePath": "weddings/tvFiGu5LEb0OcBsg/gallery/bw-Ch4muUvrC-rRQ.webp",
+    "thumbPath": "weddings/tvFiGu5LEb0OcBsg/gallery/bw-Ch4muUvrC-rRQ_thumb.webp",
+    "url": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/bw-Ch4muUvrC-rRQ.webp",
+    "thumbUrl": "/uploads/weddings/tvFiGu5LEb0OcBsg/gallery/bw-Ch4muUvrC-rRQ_thumb.webp",
+    "width": 2000,
+    "height": 1333,
+    "caption": {
+      "km": "",
+      "en": ""
+    },
+    "alt": {
+      "km": "",
+      "en": ""
+    },
+    "order": 6,
+    "visible": true,
+    "createdAt": "2026-12-26T02:32:56.808Z",
+    "updatedAt": "2026-12-26T02:33:06.703Z"
   }
 }

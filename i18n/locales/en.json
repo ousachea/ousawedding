@@ -326,7 +326,9 @@
       "dropHint": "Or drag photos here.",
       "coverChange": "To use another photo as the cover, open More on that photo.",
       "orderHint": "Guests see the photos in this order. Use the arrows to move one.",
-      "more": "More"
+      "more": "More",
+      "profile": "Profile photo of",
+      "profileHint": "Tap a name under a photo to use it as that person’s profile photo. Adjust its position in the Couple step."
     },
     "settings": {
       "style": "Style",
@@ -335,7 +337,8 @@
         "floral": "Floral watercolour (lavender & paper)",
         "ruby": "Ruby red (embossed red & white paper)",
         "emerald": "Emerald (jade, gold & Khmer kbach)",
-        "modern": "Modern (ivory & charcoal, clean lines)"
+        "modern": "Modern (ivory & charcoal, clean lines)",
+        "olive": "Olive (olive green & cream, olive branches)"
       },
       "styleHint": "Choosing a style also sets its colours; you can change them below.",
       "dateHint": "The big day. The schedule and RSVP deadline move with it.",
@@ -604,7 +607,11 @@
     "couple": {
       "hint": "Names as they appear on the invitation, in Khmer and English, with each side’s parents.",
       "addPhoto": "Add photo",
-      "changePhoto": "Change photo"
+      "changePhoto": "Change photo",
+      "position": "Position of {name}’s photo",
+      "positionHint": "Drag the photo to choose the part guests see, or use the arrow keys. Zoom in to move it up and down too.",
+      "zoom": "Zoom",
+      "positionReset": "Reset"
     },
     "words": {
       "messageHint": "The first words guests read when they open the invitation.",
@@ -868,6 +875,10 @@
       "modern": {
         "title": "Modern",
         "text": "Ivory and charcoal, clean type and square edges. Simple and calm."
+      },
+      "olive": {
+        "title": "Olive",
+        "text": "Olive green on warm cream, with olive branches. Natural and soft."
       }
     },
     "howTitle": "How it works",
